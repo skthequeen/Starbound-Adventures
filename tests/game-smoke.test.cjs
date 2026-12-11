@@ -118,7 +118,7 @@ test('new adventure starts and the animation loop advances', () => {
   const game = bootGame();
   const start = game.elements.get('start');
   assert.equal(typeof start.onclick, 'function');
-  start.onclick();
+  startLevel(game);
   assert.equal(game.elements.get('menu').hidden, true);
   assert.equal(game.elements.get('hud').hidden, false);
   assert.doesNotThrow(() => game.frame());
