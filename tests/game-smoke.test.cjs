@@ -111,3 +111,19 @@ test('save records are versioned and restored statistics are bounded', () => {
   assert.match(script, /Math\\.min\\(5,saved\\.lives\\)/);
   assert.match(script, /Number\\.isFinite\\(saved\\.score\\)/);
 });
+
+test('all ten realms have dedicated layout and platform palettes', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+  assert.match(script, /const patterns=\[\[0,1,0,2,0,1\]/);
+  assert.match(script, /const platformPalettes=\[/);
+  assert.match(script, /worlds\[level\]\.*/);
+});
+
+test('realm arrival banner and checkpoint marker are present', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+  assert.match(script, /worldToast=150/);
+  assert.match(script, /fillText\(worlds\[level\]\[0\]/);
+  assert.match(script, /checkpoint\.x>80/);
+});
