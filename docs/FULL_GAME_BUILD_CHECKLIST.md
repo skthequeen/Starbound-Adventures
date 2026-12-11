@@ -34,7 +34,7 @@ Status key:
 - [ ] Add one-way platform support.
 - [x] Add controller/gamepad support (left stick, D-pad and face-button jump).
 - [ ] Add remappable controls and left-handed touch layout.
-- [ ] Test controls across small and large phone screens.
+- [~] Add aspect-ratio-aware canvas resizing; physical testing across small and large phone screens remains.
 
 ## 3. Collision, hazards and physics
 - [x] Add platform landing collision.
@@ -156,6 +156,8 @@ Status key:
 - [x] Add readable HUD indicators for shield and speed timers.
 - [~] Add keyboard focus visibility, control labels, live world announcements and reduced-motion CSS; text-size and full contrast controls remain.
 - [ ] Test all buttons and navigation paths end to end.
+- [x] Make the game canvas adapt to the device viewport without stretching the 16:9 gameplay height.
+- [x] Configure Android builds to launch in landscape orientation.
 
 ## 11. Audio and feedback
 - [x] Add synthesised jump sound.
@@ -187,7 +189,7 @@ Status key:
 - [x] Add GitHub Actions Android debug APK workflow.
 - [x] Pin Android SDK platform and build-tools versions.
 - [x] Upload debug APK as a workflow artifact on successful builds.
-- [ ] Verify APK installation and launch on a physical Android device.
+- [ ] Verify APK installation, automatic landscape launch and responsive screen fit on a physical Android device.
 - [ ] Test touch input, sound, orientation, pause/resume and persistence on device.
 - [ ] Add app icon, adaptive icon and splash screen.
 - [ ] Add package identity, app versioning and release notes.
@@ -212,6 +214,6 @@ Status key:
 
 ## Current verification snapshot
 - Verified Android build: workflow run 48865951000, commit 421b49ed31775933d28a9850c355247713e49cf8. The run completed successfully and produced the `starbound-adventures-debug-apk` artifact (about 3.38 MB). This build includes the 50-task reliability batch; the newly handcrafted level is in the next build.
-- The test suite now contains 51 regression cases. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits, movement bounds and the authored Moonlight Forest route. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
+- The test suite now contains 54 regression cases, including viewport resizing. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits, movement bounds and the authored Moonlight Forest route. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
 - Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. Moonlight Forest now has a complete authored 27-platform route, three moving platforms, bespoke enemy encounters, a fixed midpoint checkpoint and a final star reward. Automated tests check the route's conservative jump spacing and portal connection. Physical play-testing is still required before calling it release-verified.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
