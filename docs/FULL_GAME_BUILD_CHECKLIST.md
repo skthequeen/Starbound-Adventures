@@ -8,6 +8,7 @@ Status key:
 - [~] Partially implemented or needs further work
 
 ## 1. Project foundation and reliability
+- [x] Redesign the opening title screen with a responsive landscape layout, concise instructions, clear primary/continue actions and compact-phone fallbacks; physical S25 Ultra visual verification remains outstanding.
 - [x] Establish the original 2D side-scrolling platformer direction.
 - [x] Establish the ten-world theme and Kairo's original visual identity.
 - [x] Fix game initialisation so the first world exists before the first canvas draw.
