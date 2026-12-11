@@ -320,9 +320,9 @@ test('save recovery loads the backup when the primary save is corrupt', () => {
     'starbound-adventure-save': '{broken',
     'starbound-adventure-save-backup': JSON.stringify(backup)
   });
-  assert.equal(game.elements.get('continue').hidden, false);
+  assert.equal(game.elements.get('loadGame').disabled, false);
   game.debug.resumeSaved();
-  assert.match(game.elements.get('world').textContent, /FROSTBITE PEAKS/);
+  assert.match(game.elements.get('world').textContent, /MOONLIGHT FOREST/);
   assert.equal(game.elements.get('score').textContent, '730');
 });
 
@@ -509,7 +509,7 @@ test('invalid non-object primary save falls back to a valid backup', () => {
     'starbound-adventure-save':'[]',
     'starbound-adventure-save-backup':JSON.stringify(backup)
   });
-  assert.equal(game.elements.get('continue').hidden,false);
+  assert.equal(game.elements.get('loadGame').disabled,false);
   game.debug.resumeSaved();
   assert.equal(game.debug.score,99);
 });
@@ -519,7 +519,7 @@ test('both invalid save slots safely return to the opening screen', () => {
     'starbound-adventure-save':'{bad',
     'starbound-adventure-save-backup':'not-json'
   });
-  assert.equal(game.elements.get('continue').hidden,true);
+  assert.equal(game.elements.get('loadGame').disabled,true);
   assert.doesNotThrow(() => game.frame());
 });
 
