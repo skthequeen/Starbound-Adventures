@@ -720,3 +720,17 @@ test('opening screen has a responsive title layout and concise control guide', (
   assert.ok(html.includes('@media(max-height:600px) and (orientation:landscape)'));
   assert.ok(html.includes('id="continue" class="secondary"'));
 });
+
+
+test('mobile opening screen never scrolls and gameplay reapplies its canvas viewport transform', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  assert.match(html, /#menu\\{[^}]*overflow:hidden/);
+  assert.match(html, /#panel\\{[^}]*overflow:hidden/);
+  assert.match(html, /function draw\\(\\)\\{const d=Math\\.min\\(devicePixelRatio\\|\\|1,2\\);ctx\\.setTransform/);
+  assert.match(html, /function loop\\(\\)\\{update\\(\\);draw\\(\\);requestAnimationFrame\\(loop\\)\\}/);
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  assert.equal(game.elements.get('pauseBtn').style.display, 'block');
+  assert.equal(game.elements.get('hud').hidden, false);
+  assert.doesNotThrow(() => game.frame());
+});
