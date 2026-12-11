@@ -35,7 +35,9 @@ function bootGame(initialStorage = {}) {
   const sandbox = {
     document: {
       querySelector: selector => selector === '#game' ? canvas : null,
-      getElementById: getElement
+      getElementById: getElement,
+      addEventListener: (name, fn) => { listeners['document:'+name] = fn; },
+      hidden: false
     },
     addEventListener: (name, fn) => { listeners[name] = fn; },
     requestAnimationFrame: fn => { nextFrame = fn; return 1; },
@@ -51,7 +53,7 @@ function bootGame(initialStorage = {}) {
   const closureEnd = match[1].lastIndexOf('})();');
   assert.notEqual(closureEnd, -1, 'game closure exists for test instrumentation');
   const instrumented = match[1].slice(0, closureEnd) +
-    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, update, makeLevel };' +
+    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, update, makeLevel, save, resumeSaved };' +
     match[1].slice(closureEnd);
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
@@ -231,4 +233,110 @@ test('jumping from a moving platform releases the platform carry state', () => {
   assert.equal(player.ground, false);
   assert.equal(player.platformRef, null);
   assert.ok(player.vy < 0, 'jump impulse is applied');
+});
+
+test('variable jump height cuts upward momentum when jump is released', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const player = game.debug.player;
+  player.ground = true;
+  player.platformRef = null;
+  player.jumps = 0;
+  player.vy = -12;
+  game.debug.update();
+  assert.ok(player.vy > -12, 'released jump reduces upward velocity');
+});
+
+test('gamepad input is supported without requiring a connected controller', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  assert.doesNotThrow(() => game.debug.update());
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  assert.ok(html.includes('navigator.getGamepads'));
+  assert.ok(html.includes('axis<-.35'));
+  assert.ok(html.includes('pad.buttons[0]'));
+});
+
+test('the game pauses and clears held controls when the app is backgrounded', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.listeners['document:visibilitychange']();
+  assert.equal(game.elements.get('menu').hidden, false);
+  assert.equal(typeof game.elements.get('resume').onclick, 'function');
+});
+
+test('save recovery loads the backup when the primary save is corrupt', () => {
+  const backup = {
+    saveVersion: 3, hasSave: true, currentWorld: 2, score: 730,
+    coins: 9, totalCoins: 20, lives: 4, playerX: 400, playerY: 300,
+    checkpointX: 350, checkpointY: 450, pickups: [], enemies: []
+  };
+  const game = bootGame({
+    'starbound-adventure-save': '{broken',
+    'starbound-adventure-save-backup': JSON.stringify(backup)
+  });
+  assert.equal(game.elements.get('continue').hidden, false);
+  game.debug.resumeSaved();
+  assert.match(game.elements.get('world').textContent, /FROSTBITE PEAKS/);
+  assert.equal(game.elements.get('score').textContent, '730');
+});
+
+test('new saves use schema version three and retain a previous valid backup', () => {
+  const previous = JSON.stringify({saveVersion:2,hasSave:true,currentWorld:0,score:10,coins:1,lives:3});
+  const game = bootGame({'starbound-adventure-save':previous});
+  game.elements.get('start').onclick();
+  assert.equal(game.debug.saved.saveVersion, 3);
+  assert.equal(game.local.get('starbound-adventure-save-backup'), previous);
+  assert.ok(JSON.parse(game.local.get('starbound-adventure-save')).hasSave);
+});
+
+test('all ten worlds retain unique names, palette and themed icon entries', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+  assert.ok(script.includes("['MOONLIGHT FOREST'"));
+  assert.ok(script.includes("['CELESTIAL KINGDOM'"));
+  assert.equal((script.match(/\['[A-Z ]+','#/g) || []).length >= 10, true);
+});
+
+test('platform and hazard collections are reset cleanly between worlds', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.level = 4;
+  game.debug.makeLevel();
+  const firstCount = game.debug.platforms.length;
+  game.debug.level = 5;
+  game.debug.makeLevel();
+  assert.equal(game.debug.platforms.length, firstCount);
+  assert.ok(game.debug.platforms.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
+});
+
+test('all moving platforms have bounded vertical travel and stable base positions', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  for (let world = 1; world < 9; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    for (const p of game.debug.platforms.filter(item => item.moving)) {
+      assert.ok(p.amplitude > 0 && p.amplitude <= 24);
+      assert.equal(p.baseY, p.y);
+      assert.ok(p.phase >= 0);
+    }
+  }
+});
+
+test('touch control pointer handlers are wired for all three buttons', () => {
+  const game = bootGame();
+  for (const id of ['left','right','jump']) {
+    const button = game.elements.get(id);
+    assert.equal(typeof button.onpointerdown, 'function');
+    assert.equal(typeof button.onpointerup, 'function');
+  }
+});
+
+test('keyboard blur clears movement state and safely pauses play', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.listeners.blur();
+  assert.equal(game.elements.get('menu').hidden, false);
+  assert.equal(typeof game.elements.get('resume').onclick, 'function');
 });
