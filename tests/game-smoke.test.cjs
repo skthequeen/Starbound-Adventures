@@ -53,7 +53,7 @@ function bootGame(initialStorage = {}) {
   const closureEnd = match[1].lastIndexOf('})();');
   assert.notEqual(closureEnd, -1, 'game closure exists for test instrumentation');
   const instrumented = match[1].slice(0, closureEnd) +
-    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, update, makeLevel, save, resumeSaved };' +
+    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, get speedTimer(){return speedTimer}, set speedTimer(v){speedTimer=v}, get shieldTimer(){return shieldTimer}, set shieldTimer(v){shieldTimer=v}, get worldToast(){return worldToast}, update, makeLevel, save, resumeSaved };' +
     match[1].slice(closureEnd);
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
@@ -506,4 +506,112 @@ test('checkpoint recovery clears stale moving-platform attachment', () => {
   game.debug.update();
   assert.equal(player.ground,false);
   assert.equal(player.platformRef,null);
+});
+
+test('entering a realm portal advances to the next world and resets the player', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const portal = game.debug.portal;
+  game.debug.player.x = portal.x;
+  game.debug.player.y = portal.y;
+  game.debug.player.vy = 0;
+  game.debug.update();
+  assert.equal(game.debug.level,1);
+  assert.equal(game.debug.player.x,80);
+  assert.match(game.elements.get('world').textContent,/CANDY KINGDOM/);
+});
+
+test('the final portal completes the adventure and presents the victory screen', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.level = 9;
+  game.debug.makeLevel();
+  const portal = game.debug.portal;
+  game.debug.player.x = portal.x;
+  game.debug.player.y = portal.y;
+  game.debug.player.vy = 0;
+  game.debug.update();
+  assert.equal(game.elements.get('menu').hidden,false);
+  assert.match(game.elements.get('panel').innerHTML,/STARBOUND HERO/);
+});
+
+test('enemy patrols remain within their configured movement ranges', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const enemies = game.debug.enemies;
+  const ranges = [48,92,68];
+  for (let tick=0;tick<120;tick++) game.debug.update();
+  for (const enemy of enemies) {
+    assert.ok(enemy.x >= enemy.home-ranges[enemy.kind]-2);
+    assert.ok(enemy.x <= enemy.home+ranges[enemy.kind]+2);
+  }
+});
+
+test('temporary speed boost counts down and expires cleanly', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.speedTimer=2;
+  game.debug.update();
+  assert.equal(game.debug.speedTimer,1);
+  game.debug.update();
+  assert.equal(game.debug.speedTimer,0);
+});
+
+test('temporary shield counts down and expires cleanly', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.shieldTimer=2;
+  game.debug.update();
+  assert.equal(game.debug.shieldTimer,1);
+  game.debug.update();
+  assert.equal(game.debug.shieldTimer,0);
+});
+
+test('player horizontal speed remains capped without a speed boost', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const player = game.debug.player;
+  player.vx=100;
+  game.debug.update();
+  assert.ok(Math.abs(player.vx)<=6);
+});
+
+test('player horizontal speed uses the higher cap during a speed boost', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const player = game.debug.player;
+  game.debug.speedTimer=20;
+  player.vx=100;
+  game.debug.update();
+  assert.ok(Math.abs(player.vx)<=8);
+});
+
+test('world arrival banner timer decreases during active play', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const before = game.debug.worldToast;
+  game.debug.update();
+  assert.equal(game.debug.worldToast,before-1);
+});
+
+test('saved lives are clamped to the minimum playable value', () => {
+  const record={saveVersion:3,hasSave:true,currentWorld:0,score:0,coins:0,totalCoins:0,lives:-20};
+  const game=bootGame({'starbound-adventure-save':JSON.stringify(record)});
+  game.debug.resumeSaved();
+  assert.equal(game.debug.lives,1);
+});
+
+test('player falls back to the last checkpoint without retaining velocity', () => {
+  const game=bootGame();
+  game.elements.get('start').onclick();
+  const player=game.debug.player;
+  game.debug.checkpoint.x=320;
+  game.debug.checkpoint.y=440;
+  player.x=700;
+  player.y=1000;
+  player.vy=14;
+  game.debug.update();
+  assert.equal(player.x,320);
+  assert.equal(player.y,440);
+  assert.equal(player.vy,0);
 });
