@@ -50,7 +50,7 @@ function bootGame() {
 
   vm.runInNewContext(match[1], sandbox, { timeout: 1000 });
   return {
-    elements, listeners,
+    elements, listeners, local,
     frame() { assert.equal(typeof nextFrame, 'function'); const fn = nextFrame; nextFrame = null; fn(); },
     canvas
   };
@@ -84,4 +84,13 @@ test('keyboard input is registered and the sound control is interactive', () => 
     game.listeners.keyup({ key: ' ' });
     game.frame();
   });
+});
+
+test('sound preference is persisted when toggled', () => {
+  const game = bootGame();
+  const sound = game.elements.get('soundBtn');
+  assert.equal(sound.textContent, '♪ SOUND: ON');
+  sound.onclick();
+  assert.equal(sound.textContent, '♪ SOUND: OFF');
+  assert.equal(game.local.get('starbound-sound'), 'off');
 });
