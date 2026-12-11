@@ -30,7 +30,7 @@ Status key:
 - [ ] Tune acceleration, maximum speed and braking through play-testing.
 - [ ] Add variable jump height based on button hold.
 - [ ] Add wall collision and safe edge handling.
-- [ ] Add moving-platform support.
+- [x] Add vertically moving platforms with player carry physics.
 - [ ] Add one-way platform support.
 - [ ] Add controller/gamepad support.
 - [ ] Add remappable controls and left-handed touch layout.
@@ -63,7 +63,7 @@ Status key:
 - [ ] Create a difficulty curve for all ten worlds.
 - [ ] Add secret routes and optional challenge rooms.
 - [ ] Add hidden collectibles and completion rewards.
-- [ ] Add moving platforms and vertical traversal sections.
+- [~] Add moving platforms; further vertical traversal sections and level-specific integration remain.
 - [ ] Add level start, mid-point and final challenge pacing.
 - [ ] Play-test every level from start to portal.
 - [ ] Verify every route is completable with the available jump abilities.
@@ -212,5 +212,6 @@ Status key:
 
 ## Current verification snapshot
 - Latest known successful Android build: workflow run 48861233756, commit 8b736b7ddb78a2470038ca4b13660fa28deec11a.
-- The brittle static assertions have been replaced. Additional regression tests now cover saved-game restoration with bounded values, corrupt-save fallback and pause/resume. The latest CI run must pass before these changes are considered verified.
+- The saved-game restoration, corrupt-save fallback and pause/resume regression tests pass in the latest completed test stage. A compatibility fallback for rounded rectangles has been added for older Android WebViews.
+- Moving platforms now oscillate vertically in selected realms, carry the player while grounded, and have dedicated regression coverage. The current Android workflow must pass before this newest change is considered verified.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
