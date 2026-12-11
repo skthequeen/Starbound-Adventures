@@ -94,3 +94,20 @@ test('sound preference is persisted when toggled', () => {
   assert.equal(sound.textContent, '♪ SOUND: OFF');
   assert.equal(game.local.get('starbound-sound'), 'off');
 });
+
+test('shield power-up protects against both hazards and enemies', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];
+  assert.match(script, /shieldTimer=480/);
+  assert.match(script, /player\\.inv<=0&&shieldTimer<=0/);
+  assert.match(script, /if\\(shieldTimer>0\\)shieldTimer--/);
+  assert.match(script, /p\\.type==='shield'/);
+});
+
+test('save records are versioned and restored statistics are bounded', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];
+  assert.match(script, /saveVersion:2/);
+  assert.match(script, /Math\\.min\\(5,saved\\.lives\\)/);
+  assert.match(script, /Number\\.isFinite\\(saved\\.score\\)/);
+});
