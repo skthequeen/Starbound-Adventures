@@ -1,12 +1,14 @@
 # Starbound Adventures
 
-A colourful, original 2D side-scrolling platform adventure.
+An original, colourful 2D side-scrolling platform adventure.
 
-## Direction
-Classic platforming: run, jump, collect coins and stars, avoid enemies, discover secrets, and travel through themed worlds. Original characters and artwork; no copied Nintendo assets.
+## Play
+The game source is in `www/index.html`. It supports keyboard controls on desktop and touch controls on landscape mobile screens.
 
-## Build target
-Android and desktop browser. Android packaging and automated builds will be configured after the game source and project structure are committed.
+## Android build
+The GitHub Actions workflow builds a debug APK on every push to `main`, or on demand through **Actions → Android APK → Run workflow**. Download the resulting APK from the workflow run's Artifacts section.
 
-## Status
-Project repository initialised. The playable prototype and Android build pipeline are the next steps.
+## Local Android project
+This repository uses Capacitor 6. Run `npm install`, `npx cap add android`, and `npx cap sync android`, then open the generated `android` folder in Android Studio.
+
+The workflow produces a debug APK. A signed release APK/AAB for Google Play requires a release keystore and signing configuration.

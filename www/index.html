@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#171b43"><title>Starbound Adventures</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b43;color:#fff;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100vh}#hud{position:fixed;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:900;text-shadow:0 2px 5px #000}#hud span{background:#151a40c9;border:1px solid #ffffff40;border-radius:14px;padding:8px 11px;font-size:13px}#menu{position:fixed;inset:0;display:grid;place-items:center;background:#10142fbb;padding:18px;text-align:center}#panel{width:min(540px,95vw);background:linear-gradient(145deg,#30366f,#171b43);border:1px solid #ffffff55;border-radius:28px;padding:26px;box-shadow:0 20px 70px #0009}h1{font-size:clamp(34px,8vw,62px);line-height:.92;color:#ffe28a;text-shadow:0 5px #9869a5;margin:0 0 12px}p{color:#e3e8ff;line-height:1.5}button{border:0;border-radius:15px;padding:13px 20px;font-size:16px;font-weight:950;background:linear-gradient(#fff0a8,#ffb957);color:#3c2850;margin:5px}#controls{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:16px;right:16px;display:none;justify-content:space-between;pointer-events:none}.group{display:flex;gap:9px}.ctrl{pointer-events:auto;width:64px;height:64px;border:1px solid #ffffff80;border-radius:22px;background:#ffffff40;color:white;font-size:25px;font-weight:900;touch-action:none}.jump{background:#ffcf64;color:#3c2850}.small{font-size:12px;color:#cbd4ff}
+@media(orientation:portrait){body:after{content:"↻ Rotate your device to play";position:fixed;inset:0;display:grid;place-items:center;background:#11152fee;font-size:20px;font-weight:900;z-index:10}}
+</style></head><body><canvas id="game"></canvas>
+<div id="hud" hidden><span id="world">🌙 WORLD 01 · MOONLIGHT FOREST</span><span>⭐ <b id="score">0</b>　🪙 <b id="coins">0</b>　♥ <b id="lives">3</b></span></div>
+<div id="controls"><div class="group"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="group"><button class="ctrl jump" id="jump">⬆</button></div></div>
+<div id="menu"><div id="panel"><h1>STARBOUND<br>ADVENTURES ✦</h1><p>Leap through enchanted lands, collect starlight, outsmart mischievous creatures and find the portal to the next world.</p><p><b>Keyboard:</b> ← → move · Space jump<br><b>Touch:</b> use the on-screen controls</p><button id="start">START ADVENTURE</button><p class="small">10 enchanted worlds · Offline play · Progress saved on this device</p></div></div>
+<script>
+(()=>{'use strict';
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+const worlds=[['MOONLIGHT FOREST','#72c9e9','#f7c4dc','#52669b','🌙'],['CANDY KINGDOM','#ffb7c9','#ffe39a','#a45c9a','🍬'],['FROSTBITE PEAKS','#a6e8ff','#e7f8ff','#5687b5','❄️'],['LOST JUNGLE','#8ed8a7','#f4d28a','#477b64','🌿'],['OCEAN DREAMS','#69c9e8','#a2eddf','#397aa1','🐚'],['EMBER MOUNTAIN','#ff9a75','#ffd08a','#99505d','🔥'],['SHADOW WOODS','#a58bdd','#e8a9d0','#4d3f78','🌌'],['SKY KINGDOM','#91c9ff','#f5e5b2','#6279b0','☁️'],['COSMIC FRONTIER','#7068bd','#e2a9df','#383c78','🪐'],['CELESTIAL KINGDOM','#f3c76e','#fff0bb','#8560a3','👑']];
+let W=1280,H=720,scale=1,mode='menu',level=0,score=0,coins=0,lives=3,camera=0,frame=0,keys={},touch={left:false,right:false,jump:false},jumpLatch=false,player,platforms=[],pickups=[],enemies=[],portal,worldWidth=4200;
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('starbound-adventure-save')||'{}')}catch(e){return {}}})();
+function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);W=innerWidth;H=innerHeight;scale=Math.min(W/1280,H/720)}
+addEventListener('resize',resize);resize();
+function round(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function makeLevel(){worldWidth=4200+level*180;platforms=[{x:0,y:590,w:worldWidth,h:150}];pickups=[];enemies=[];
+for(let i=0;i<24;i++){let x=220+i*155,y=420-(i%4)*45,w=115+(i%3)*20;platforms.push({x,y,w,h:22});pickups.push({x:x+w/2,y:y-34,type:i%4===0?'star':'coin',got:false});if(i%5===2)enemies.push({x:x+35,y:y-42,home:x+35,dir:1,alive:true})}
+portal={x:worldWidth-170,y:480,w:70,h:110};player={x:80,y:500,w:48,h:70,vx:0,vy:0,ground:false,face:1,inv:0};camera=0;updateHud()}
+function updateHud(){$('world').textContent=worlds[level][4]+' WORLD '+String(level+1).padStart(2,'0')+' · '+worlds[level][0];$('score').textContent=score.toLocaleString();$('coins').textContent=coins;$('lives').textContent=lives}
+function save(){try{localStorage.setItem('starbound-adventure-save',JSON.stringify({best:Math.max(saved.best||0,score),coins:(saved.coins||0)+coins,world:Math.max(saved.world||0,level)}))}catch(e){}}
+function start(){level=0;score=0;coins=0;lives=3;makeLevel();mode='play';$('menu').hidden=true;$('hud').hidden=false;$('controls').style.display='flex'}
+$('start').onclick=start;
+function draw(){let w=worlds[level],bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,w[1]);bg.addColorStop(1,w[2]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(let i=0;i<10;i++){let x=((i*190-camera*.18)%(W+250)+W+250)%(W+250)-100;ellipse(x,500,150,95,w[3]+'66')}
+for(let i=0;i<28;i++){let x=(i*151+frame*.13-camera*.06)%(W+40);ellipse(x,60+(i*73)%360,2,2,'#fff9')}
+ctx.save();ctx.translate(-camera,0);
+for(const p of platforms){round(p.x,p.y,p.w,p.h,12,'#315b64');round(p.x,p.y,p.w,15,8,'#8af0d3')}
+for(const p of pickups)if(!p.got){if(p.type==='coin'){ellipse(p.x,p.y,10,14,'#ffcf58');round(p.x-2,p.y-9,4,18,2,'#fff0a8')}else{ctx.fillStyle='#fff0a0';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?7:18;ctx.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r)}ctx.closePath();ctx.fill()}}
+for(const e of enemies)if(e.alive){ellipse(e.x,e.y,23,20,'#d979ad');ellipse(e.x-7,e.y-3,4,5,'white');ellipse(e.x+7,e.y-3,4,5,'white')}
+round(portal.x,portal.y,portal.w,portal.h,28,'#a78bfa');ctx.strokeStyle='#fff0a0';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(portal.x+35,portal.y+55,27,47,0,0,Math.PI*2);ctx.stroke();
+const p=player;ellipse(p.x+24,p.y+68,28,8,'#10142f55');round(p.x+6,p.y+25,36,42,15,'#f1d8f5');ellipse(p.x+24,p.y+24,28,27,'#fff0e7');ctx.fillStyle='#f1d8f5';ctx.beginPath();ctx.moveTo(p.x+3,p.y+12);ctx.lineTo(p.x+7,p.y-10);ctx.lineTo(p.x+20,p.y+4);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+28,p.y+4);ctx.lineTo(p.x+42,p.y-10);ctx.lineTo(p.x+45,p.y+15);ctx.fill();ellipse(p.x+15,p.y+22,3,5,'#30264c');ellipse(p.x+32,p.y+22,3,5,'#30264c');ellipse(p.x+24,p.y+33,7,5,'#f28da9');
+ctx.restore()}
+function update(){if(mode!=='play')return;frame++;const left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right,jump=keys[' ']||keys.ArrowUp||touch.jump,pressed=jump&&!jumpLatch;jumpLatch=!!jump;
+player.vx+=(right?0.9:0)-(left?0.9:0);if(!left&&!right)player.vx*=.82;player.vx=Math.max(-6,Math.min(6,player.vx));if(left)player.face=-1;if(right)player.face=1;if(pressed&&player.ground){player.vy=-15;player.ground=false}
+player.vy=Math.min(18,player.vy+.7);let oldY=player.y;player.x+=player.vx;player.y+=player.vy;player.ground=false;
+for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+12&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.ground=true}
+player.x=Math.max(0,Math.min(worldWidth-player.w,player.x));
+if(player.y>H+100){lives--;player.x=Math.max(60,player.x-160);player.y=440;player.vy=0;if(lives<=0){mode='over';save();end(false)}}
+for(const e of enemies)if(e.alive){e.x+=e.dir*1.3;if(e.x<e.home-45||e.x>e.home+45)e.dir*=-1;if(Math.abs(player.x+24-e.x)<36&&Math.abs(player.y+35-e.y)<48){if(player.vy>2&&player.y+player.h-e.y<25){e.alive=false;player.vy=-10;score+=100}else if(player.inv<=0){lives--;player.inv=70;player.vy=-8;if(lives<=0){mode='over';save();end(false)}}}}
+if(player.inv>0)player.inv--;
+for(const p of pickups)if(!p.got&&Math.hypot(player.x+24-p.x,player.y+35-p.y)<40){p.got=true;if(p.type==='coin'){coins++;score+=10}else score+=100}
+if(player.x+player.w>portal.x&&player.x<portal.x+portal.w&&player.y+player.h>portal.y&&player.y<portal.y+portal.h){score+=500;if(level===9){mode='over';save();end(true)}else{level++;makeLevel();$('world').textContent=worlds[level][0]}}
+camera=Math.max(0,Math.min(worldWidth-W,player.x-W*.34));updateHud()}
+function end(win){$('menu').hidden=false;$('controls').style.display='none';$('hud').hidden=true;$('panel').innerHTML='<h1>'+(win?'STARBOUND HERO!':'TRY AGAIN, EXPLORER!')+'</h1><p>'+(win?'You crossed all ten enchanted worlds!':'Every great adventurer gets another try.')+'</p><h2>⭐ '+score.toLocaleString()+' · 🪙 '+coins+'</h2><button id="again">PLAY AGAIN</button><button id="home">MAIN MENU</button>';$('again').onclick=start;$('home').onclick=()=>location.reload()}
+function loop(){ctx.save();ctx.scale(scale,scale);update();draw();ctx.restore();requestAnimationFrame(loop)}
+function bind(id,k){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>touch[k]=false}
+bind('left','left');bind('right','right');bind('jump','jump');
+addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowLeft','ArrowRight','ArrowUp'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>{keys={};touch={left:false,right:false,jump:false};jumpLatch=false});
+function init(){draw();requestAnimationFrame(loop)}init();
+})();</script></body></html>
