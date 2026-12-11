@@ -708,3 +708,15 @@ test('Moonlight Forest activates its authored midpoint checkpoint on landing', (
   assert.equal(game.debug.checkpoint.x, player.x);
   assert.equal(game.debug.checkpoint.y, platform.y - player.h);
 });
+
+
+test('opening screen has a responsive title layout and concise control guide', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  assert.ok(html.includes('class="menu-art"'));
+  assert.ok(html.includes('class="menu-side"'));
+  assert.ok(html.includes('HOW TO PLAY'));
+  assert.ok(html.includes('START ADVENTURE'));
+  assert.ok(html.includes('@media(max-width:720px)'));
+  assert.ok(html.includes('@media(max-height:600px) and (orientation:landscape)'));
+  assert.ok(html.includes('id="continue" class="secondary"'));
+});
