@@ -63,7 +63,6 @@ ctx.strokeStyle='#a85f70';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(22,33);ct
 ctx.fillStyle='#ffd66f';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?2:4;ctx.lineTo(24+Math.cos(a)*r,39+Math.sin(a)*r)}ctx.closePath();ctx.fill();
 if(!p.ground){ctx.strokeStyle='#a9f2ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1,28);ctx.lineTo(-4,22);ctx.lineTo(0,20);ctx.lineTo(-3,14);ctx.moveTo(45,39);ctx.lineTo(51,34);ctx.lineTo(47,31);ctx.stroke()}
 ctx.restore();if(landTimer>0){ctx.globalAlpha=landTimer/7*.45;ellipse(p.x+12,p.y+69,10,3,'#fff');ellipse(p.x+38,p.y+69,10,3,'#fff');ctx.globalAlpha=1}
-ctx.restore();
 ctx.restore()}
 function update(){if(mode!=='play')return;frame++;if(landTimer>0)landTimer--;const left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right,jump=keys[' ']||keys.ArrowUp||touch.jump,pressed=jump&&!jumpLatch;jumpLatch=!!jump;if(pressed)jumpBuffer=9;else if(jumpBuffer>0)jumpBuffer--;
 if(player.ground)coyoteTime=8;else if(coyoteTime>0)coyoteTime--;
