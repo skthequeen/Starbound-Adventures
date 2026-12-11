@@ -97,7 +97,7 @@ test('sound preference is persisted when toggled', () => {
 
 test('shield power-up protects against both hazards and enemies', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
-  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
   assert.match(script, /shieldTimer=480/);
   assert.match(script, /player\\.inv<=0&&shieldTimer<=0/);
   assert.match(script, /if\\(shieldTimer>0\\)shieldTimer--/);
@@ -106,7 +106,7 @@ test('shield power-up protects against both hazards and enemies', () => {
 
 test('save records are versioned and restored statistics are bounded', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
-  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
   assert.match(script, /saveVersion:2/);
   assert.match(script, /Math\\.min\\(5,saved\\.lives\\)/);
   assert.match(script, /Number\\.isFinite\\(saved\\.score\\)/);
