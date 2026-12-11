@@ -633,3 +633,38 @@ test('Moonlight Forest uses its handcrafted opening route and bespoke encounters
   assert.equal(game.debug.worldWidth, 4520);
   assert.ok(game.debug.portal.x + game.debug.portal.w <= game.debug.worldWidth);
 });
+
+
+test('Moonlight Forest route has conservative jump spacing and a reachable portal', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const route = game.debug.platforms.filter(p => p.y !== 590).sort((a,b) => a.x-b.x);
+  assert.equal(route.length, 27);
+  assert.ok(590 - route[0].y <= 160, 'opening platform is within the initial jump envelope');
+  for (let i = 0; i < route.length - 1; i++) {
+    const horizontalGap = route[i + 1].x - (route[i].x + route[i].w);
+    const upwardRise = route[i].y - route[i + 1].y;
+    assert.ok(horizontalGap >= 0 && horizontalGap <= 40, 'successive platforms remain close enough to traverse');
+    assert.ok(upwardRise <= 100, 'no consecutive platform requires an excessive upward jump');
+  }
+  const last = route[route.length - 1];
+  assert.ok(last.x <= game.debug.portal.x + game.debug.portal.w);
+  assert.ok(last.x + last.w >= game.debug.portal.x);
+  assert.ok(game.debug.pickups.some(p => p.type === 'star' && Math.abs(p.x - 4337.5) < 1), 'final platform carries a completion reward');
+});
+
+test('Moonlight Forest activates its authored midpoint checkpoint on landing', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const platform = game.debug.platforms.find(p => p.checkpoint);
+  assert.ok(platform, 'the midpoint checkpoint is part of the authored route');
+  const player = game.debug.player;
+  player.x = platform.x + 20;
+  player.y = platform.y - player.h - 2;
+  player.vy = 3;
+  player.ground = false;
+  game.debug.update();
+  assert.equal(player.ground, true);
+  assert.equal(game.debug.checkpoint.x, player.x);
+  assert.equal(game.debug.checkpoint.y, platform.y - player.h);
+});
