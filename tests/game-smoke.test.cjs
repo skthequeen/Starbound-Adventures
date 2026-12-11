@@ -127,3 +127,13 @@ test('realm arrival banner and checkpoint marker are present', () => {
   assert.ok(script.includes('fillText(worlds[level][0]'));
   assert.ok(script.includes('checkpoint.x>80'));
 });
+
+test('active power-ups expose readable countdowns in the HUD', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  assert.ok(html.includes('id="abilities"'));
+  assert.ok(html.includes('id="shieldStatus"'));
+  assert.ok(html.includes('id="speedStatus"'));
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+  assert.ok(script.includes("Math.ceil(shieldTimer/60)+'s'"));
+  assert.ok(script.includes("Math.ceil(speedTimer/60)+'s'"));
+});
