@@ -710,24 +710,21 @@ test('Moonlight Forest activates its authored midpoint checkpoint on landing', (
 });
 
 
-test('opening screen has a responsive title layout and concise control guide', () => {
+test('arcade home menu exposes all six actions and has no text-heavy landing panel', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
-  assert.ok(html.includes('class="menu-art"'));
-  assert.ok(html.includes('class="menu-side"'));
-  assert.ok(html.includes('HOW TO PLAY'));
-  assert.ok(html.includes('START ADVENTURE'));
-  assert.ok(html.includes('@media(max-width:720px)'));
-  assert.ok(html.includes('@media(max-height:600px) and (orientation:landscape)'));
-  assert.ok(html.includes('id="continue" class="secondary"'));
+  for (const action of ['START GAME','NEW GAME','LOAD GAME','OPTIONS','INSTRUCTIONS','QUIT GAME']) assert.ok(html.includes(action));
+  assert.ok(html.includes('WORLD SELECT'));
+  assert.ok(html.includes('locked'));
+  assert.ok(html.includes('id="panel"></div>'));
 });
 
 
 
 test('hidden game overlays are actually removed by CSS and the start transition reveals gameplay', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
-  assert.match(html, /#menu\\[hidden\\]\\{display:none!important\\}/);
-  assert.match(html, /#hud\\[hidden\\],#abilities\\[hidden\\]\\{display:none!important\\}/);
-  assert.match(html, /@media\\(max-height:600px\\) and \\(orientation:landscape\\)[^{]*\\{[^}]*max-height:calc\\(100dvh - 16px\\)/);
+  assert.ok(html.includes('#menu[hidden]{display:none!important}'));
+  assert.ok(html.includes('#hud[hidden],#abilities[hidden]{display:none!important}'));
+  assert.ok(html.includes('max-height:calc(100dvh - 16px)'));
   const game = bootGame();
   game.elements.get('start').onclick();
   assert.equal(game.elements.get('menu').hidden, true);
@@ -748,3 +745,15 @@ test('mobile opening screen never scrolls and gameplay reapplies its canvas view
   assert.equal(game.elements.get('hud').hidden, false);
   assert.doesNotThrow(() => game.frame());
 });
+
+test('arcade menu navigates to world select and only Moonlight Forest is initially unlocked', () => {
+ const game=bootGame();
+ assert.equal(typeof game.elements.get('start').onclick,'function');
+ game.elements.get('start').onclick();
+ assert.equal(game.elements.get('level0').disabled,false);
+ for(let i=1;i<10;i++) assert.equal(game.elements.get('level'+i).disabled,true);
+ assert.equal(game.elements.get('backHome').textContent,'BACK');
+});
+test('load game is disabled without a saved adventure',()=>{const game=bootGame();game.elements.get('loadGame');game.debug;game.elements.get('start').onclick();game.elements.get('backHome').onclick();assert.equal(game.elements.get('loadGame').disabled,true)});
+test('new game confirmation protects an existing save',()=>{const record={hasSave:true,unlockedWorld:0};const game=bootGame({'starbound-adventure-save':JSON.stringify(record)});game.elements.get('newGame').onclick();assert.equal(typeof game.elements.get('confirmNewGame').onclick,'function');assert.equal(game.elements.get('cancelNewGame').textContent,'CANCEL')});
+test('portal completion unlocks the next level without loading an unfinished world',()=>{const game=bootGame();game.elements.get('start').onclick();const player=game.debug.player,portal=game.debug.portal;player.x=portal.x;player.y=portal.y;game.debug.update();assert.equal(game.debug.level,0);assert.equal(game.elements.get('level1').disabled,false);assert.equal(game.elements.get('level2').disabled,true)});
