@@ -27,7 +27,7 @@ function bootGame(initialStorage = {}) {
     },
     set(target, key, value) { target[key] = value; return true; }
   });
-  const canvas = { width: 0, height: 0, getContext: () => context };
+  const canvas = { width: 0, height: 0, style: {}, getContext: () => context };
   const listeners = {};
   let nextFrame = null;
   const local = new Map(Object.entries(initialStorage));
