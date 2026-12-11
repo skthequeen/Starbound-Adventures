@@ -1,0 +1,87 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function bootGame() {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const match = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(match, 'game script exists');
+
+  const elements = new Map();
+  const getElement = id => {
+    if (!elements.has(id)) elements.set(id, {
+      id, hidden: false, textContent: '', innerHTML: '', onclick: null,
+      style: {}, onpointerdown: null, onpointerup: null,
+      setPointerCapture() {}
+    });
+    return elements.get(id);
+  };
+
+  const gradient = { addColorStop() {} };
+  const context = new Proxy({}, {
+    get(target, key) {
+      if (key === 'createLinearGradient') return () => gradient;
+      if (!(key in target)) target[key] = () => {};
+      return target[key];
+    },
+    set(target, key, value) { target[key] = value; return true; }
+  });
+  const canvas = { width: 0, height: 0, getContext: () => context };
+  const listeners = {};
+  let nextFrame = null;
+  const local = new Map();
+
+  const sandbox = {
+    document: {
+      querySelector: selector => selector === '#game' ? canvas : null,
+      getElementById: getElement
+    },
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+    requestAnimationFrame: fn => { nextFrame = fn; return 1; },
+    devicePixelRatio: 1, innerWidth: 1280, innerHeight: 720,
+    localStorage: {
+      getItem: key => local.has(key) ? local.get(key) : null,
+      setItem: (key, value) => local.set(key, String(value))
+    },
+    location: { reload() {} },
+    console, Math, JSON, Number, Array, Object, String, Date
+  };
+
+  vm.runInNewContext(match[1], sandbox, { timeout: 1000 });
+  return {
+    elements, listeners,
+    frame() { assert.equal(typeof nextFrame, 'function'); const fn = nextFrame; nextFrame = null; fn(); },
+    canvas
+  };
+}
+
+test('game boots and draws its opening screen without a missing-player crash', () => {
+  const game = bootGame();
+  assert.ok(game.elements.get('start'));
+  assert.equal(game.elements.get('hud').hidden, true);
+});
+
+test('new adventure starts and the animation loop advances', () => {
+  const game = bootGame();
+  const start = game.elements.get('start');
+  assert.equal(typeof start.onclick, 'function');
+  start.onclick();
+  assert.equal(game.elements.get('menu').hidden, true);
+  assert.equal(game.elements.get('hud').hidden, false);
+  assert.doesNotThrow(() => game.frame());
+});
+
+test('keyboard input is registered and the sound control is interactive', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  assert.equal(typeof game.listeners.keydown, 'function');
+  assert.equal(typeof game.listeners.keyup, 'function');
+  assert.equal(typeof game.elements.get('soundBtn').onclick, 'function');
+  assert.doesNotThrow(() => {
+    game.listeners.keydown({ key: ' ', preventDefault() {} });
+    game.frame();
+    game.listeners.keyup({ key: ' ' });
+    game.frame();
+  });
+});
