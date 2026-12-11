@@ -17,7 +17,7 @@ function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.roun
 addEventListener('resize',resize);resize();
 function round(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
-function makeLevel(){worldWidth=4200+level*180;platforms=[{x:0,y:590,w:worldWidth,h:150}];pickups=[];enemies=[];
+function makeLevel(){worldWidth=4200+level*180;platforms=[];for(let x=0;x<worldWidth;){const gap= Math.floor(x/760)%2===1?150:0;const span=Math.min(gap?610:760,worldWidth-x);if(span>0)platforms.push({x,y:590,w:span,h:150});x+=span+gap;}pickups=[];enemies=[];
 for(let i=0;i<24;i++){let x=220+i*155,y=420-(i%4)*45,w=115+(i%3)*20;platforms.push({x,y,w,h:22});pickups.push({x:x+w/2,y:y-34,type:i%4===0?'star':'coin',got:false});if(i%5===2)enemies.push({x:x+35,y:y-18,home:x+35,dir:1,alive:true})}
 portal={x:worldWidth-170,y:480,w:70,h:110};checkpoint={x:80,y:520};player={x:80,y:500,w:48,h:70,vx:0,vy:0,ground:false,face:1,inv:0,jumps:0};camera=0;updateHud()}
 function updateHud(){$('world').textContent=worlds[level][4]+' WORLD '+String(level+1).padStart(2,'0')+' · '+worlds[level][0];$('score').textContent=score.toLocaleString();$('coins').textContent=coins;$('lives').textContent=lives}
@@ -32,7 +32,7 @@ function draw(){let w=worlds[level],bg=ctx.createLinearGradient(0,0,0,H);bg.addC
 for(let i=0;i<10;i++){let x=((i*190-camera*.18)%(W+250)+W+250)%(W+250)-100;ellipse(x,500,150,95,w[3]+'66')}
 for(let i=0;i<28;i++){let x=(i*151+frame*.13-camera*.06)%(W+40);ellipse(x,60+(i*73)%360,2,2,'#fff9')}
 ctx.save();ctx.translate(-camera,0);
-for(const p of platforms){round(p.x,p.y,p.w,p.h,12,'#315b64');round(p.x,p.y,p.w,15,8,'#8af0d3')}
+for(let x=0;x<worldWidth;x+=760){if(Math.floor(x/760)%2===1){ctx.fillStyle='#172047';ctx.fillRect(x,590,150,130);ctx.fillStyle='#ffffff22';for(let k=0;k<5;k++)ellipse(x+18+k*28,630+(k%2)*12,8,3,'#ffffff22')}}for(const p of platforms){round(p.x,p.y,p.w,p.h,12,'#315b64');round(p.x,p.y,p.w,15,8,'#8af0d3')}
 for(const p of pickups)if(!p.got){if(p.type==='coin'){ellipse(p.x,p.y,10,14,'#ffcf58');round(p.x-2,p.y-9,4,18,2,'#fff0a8')}else{ctx.fillStyle='#fff0a0';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?7:18;ctx.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r)}ctx.closePath();ctx.fill()}}
 for(const e of enemies)if(e.alive){ellipse(e.x,e.y,23,20,'#d979ad');ellipse(e.x-7,e.y-3,4,5,'white');ellipse(e.x+7,e.y-3,4,5,'white')}
 round(portal.x,portal.y,portal.w,portal.h,28,'#a78bfa');ctx.strokeStyle='#fff0a0';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(portal.x+35,portal.y+55,27,47,0,0,Math.PI*2);ctx.stroke();
