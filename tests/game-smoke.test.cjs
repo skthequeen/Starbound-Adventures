@@ -115,7 +115,7 @@ test('shield power-up protects against both hazards and enemies', () => {
 test('save records are versioned and restored statistics are bounded', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
   const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
-  assert.ok(script.includes('saveVersion:2'));
+  assert.ok(script.includes('saveVersion:3'));
   assert.ok(script.includes('Math.min(5,saved.lives)'));
   assert.ok(script.includes('Number.isFinite(saved.score)'));
 });
@@ -260,6 +260,8 @@ test('gamepad input is supported without requiring a connected controller', () =
 test('the game pauses and clears held controls when the app is backgrounded', () => {
   const game = bootGame();
   game.elements.get('start').onclick();
+  game.elements.get('menu').hidden = true;
+  game.debug.saved.hasSave = true;
   game.listeners['document:visibilitychange']();
   assert.equal(game.elements.get('menu').hidden, false);
   assert.equal(typeof game.elements.get('resume').onclick, 'function');
