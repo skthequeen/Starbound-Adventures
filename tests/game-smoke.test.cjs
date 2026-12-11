@@ -174,3 +174,15 @@ test('pause and resume preserve the active game state', () => {
   assert.equal(game.elements.get('hud').hidden, false);
   assert.doesNotThrow(() => game.frame());
 });
+
+test('moving platforms are generated, animated and carry a grounded player', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+  assert.ok(script.includes('amplitude:moving?24:0'));
+  assert.ok(script.includes('platform.y=platform.baseY+Math.sin'));
+  assert.ok(script.includes('player.y+=carriedPlatform.y-carriedPlatform.previousY'));
+  assert.ok(script.includes("p.moving?'#263b68'"));
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  assert.doesNotThrow(() => { for (let i = 0; i < 5; i++) game.frame(); });
+});
