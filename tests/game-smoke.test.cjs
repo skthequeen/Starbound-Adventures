@@ -722,6 +722,20 @@ test('opening screen has a responsive title layout and concise control guide', (
 });
 
 
+
+test('hidden game overlays are actually removed by CSS and the start transition reveals gameplay', () => {
+  const html = fs.readFileSync('www/index.html', 'utf8');
+  assert.match(html, /#menu\\[hidden\\]\\{display:none!important\\}/);
+  assert.match(html, /#hud\\[hidden\\],#abilities\\[hidden\\]\\{display:none!important\\}/);
+  assert.match(html, /@media\\(max-height:600px\\) and \\(orientation:landscape\\)[^{]*\\{[^}]*max-height:calc\\(100dvh - 16px\\)/);
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  assert.equal(game.elements.get('menu').hidden, true);
+  assert.equal(game.elements.get('hud').hidden, false);
+  assert.equal(game.elements.get('pauseBtn').style.display, 'block');
+  assert.doesNotThrow(() => game.frame());
+});
+
 test('mobile opening screen never scrolls and gameplay reapplies its canvas viewport transform', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
   assert.match(html, /#menu\\{[^}]*overflow:hidden/);
