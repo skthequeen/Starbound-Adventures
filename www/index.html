@@ -6,7 +6,7 @@
 </style></head><body><canvas id="game"></canvas>
 <div id="hud" hidden><span id="world">🌙 WORLD 01 · MOONLIGHT FOREST</span><span>⭐ <b id="score">0</b>　🪙 <b id="coins">0</b>　♥ <b id="lives">3</b></span></div>
 <button id="pauseBtn" aria-label="Pause game">Ⅱ PAUSE</button><div id="controls"><div class="group"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="group"><button class="ctrl jump" id="jump">⬆</button></div></div>
-<div id="menu"><div id="panel"><h1>STARBOUND<br>ADVENTURES ✦</h1><p>Meet Kairo, a quick-witted young adventurer with storm-bright eyes and a spark of lightning. Leap through enchanted lands, collect starlight and find each world's portal.</p><p><b>Keyboard:</b> ← → move · Space jump<br><b>Touch:</b> use the on-screen controls</p><button id="start">NEW ADVENTURE</button><button id="continue" hidden>CONTINUE</button><p class="small">10 enchanted worlds · Offline play · Progress saved on this device</p></div></div>
+<div id="menu"><div id="panel"><h1>STARBOUND<br>ADVENTURES ✦</h1><p>Meet Kairo, a quick-witted young adventurer with storm-bright eyes and a spark of lightning. Leap through enchanted lands, collect starlight and find each world's portal. Kairo can jump twice to reach higher platforms.</p><p><b>Keyboard:</b> ← → move · Space jump twice<br><b>Touch:</b> use the on-screen controls</p><button id="start">NEW ADVENTURE</button><button id="continue" hidden>CONTINUE</button><p class="small">10 enchanted worlds · Offline play · Progress saved on this device</p></div></div>
 <script>
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
@@ -19,7 +19,7 @@ function round(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
 function makeLevel(){worldWidth=4200+level*180;platforms=[{x:0,y:590,w:worldWidth,h:150}];pickups=[];enemies=[];
 for(let i=0;i<24;i++){let x=220+i*155,y=420-(i%4)*45,w=115+(i%3)*20;platforms.push({x,y,w,h:22});pickups.push({x:x+w/2,y:y-34,type:i%4===0?'star':'coin',got:false});if(i%5===2)enemies.push({x:x+35,y:y-18,home:x+35,dir:1,alive:true})}
-portal={x:worldWidth-170,y:480,w:70,h:110};checkpoint={x:80,y:520};player={x:80,y:500,w:48,h:70,vx:0,vy:0,ground:false,face:1,inv:0};camera=0;updateHud()}
+portal={x:worldWidth-170,y:480,w:70,h:110};checkpoint={x:80,y:520};player={x:80,y:500,w:48,h:70,vx:0,vy:0,ground:false,face:1,inv:0,jumps:0};camera=0;updateHud()}
 function updateHud(){$('world').textContent=worlds[level][4]+' WORLD '+String(level+1).padStart(2,'0')+' · '+worlds[level][0];$('score').textContent=score.toLocaleString();$('coins').textContent=coins;$('lives').textContent=lives}
 function save(){try{saved={hasSave:true,best:Math.max(saved.best||0,score),totalCoins:(saved.totalCoins||0),unlockedWorld:Math.max(saved.unlockedWorld||0,level),currentWorld:level,score,coins,lives};localStorage.setItem('starbound-adventure-save',JSON.stringify(saved));$('continue').hidden=!saved.hasSave}catch(e){}}
 function showPlay(){mode='play';$('menu').hidden=true;$('hud').hidden=false;$('controls').style.display='flex';$('pauseBtn').style.display='block';jumpLatch=false;keys={};touch={left:false,right:false,jump:false}}
@@ -65,12 +65,12 @@ if(!p.ground){ctx.strokeStyle='#a9f2ff';ctx.lineWidth=2;ctx.beginPath();ctx.move
 ctx.restore();
 ctx.restore()}
 function update(){if(mode!=='play')return;frame++;const left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right,jump=keys[' ']||keys.ArrowUp||touch.jump,pressed=jump&&!jumpLatch;jumpLatch=!!jump;
-player.vx+=(right?0.9:0)-(left?0.9:0);if(!left&&!right)player.vx*=.82;player.vx=Math.max(-6,Math.min(6,player.vx));if(left)player.face=-1;if(right)player.face=1;if(pressed&&player.ground){player.vy=-15;player.ground=false}
+player.vx+=(right?0.9:0)-(left?0.9:0);if(!left&&!right)player.vx*=.82;player.vx=Math.max(-6,Math.min(6,player.vx));if(left)player.face=-1;if(right)player.face=1;if(pressed&&(player.ground||player.jumps<2)){player.jumps++;player.vy=player.jumps===1?-15:-12.5;player.ground=false}
 player.vy=Math.min(18,player.vy+.7);let oldY=player.y;player.x+=player.vx;player.y+=player.vy;player.ground=false;
-for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+12&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.ground=true;if(player.x>checkpoint.x+120)checkpoint={x:player.x,y:player.y};}
+for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+12&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.ground=true;player.jumps=0;if(player.x>checkpoint.x+120)checkpoint={x:player.x,y:player.y};}
 player.x=Math.max(0,Math.min(worldWidth-player.w,player.x));
-if(player.y>H+100){lives--;if(lives<=0){mode='over';save();end(false);return}player.x=checkpoint.x;player.y=checkpoint.y;player.vy=0;player.inv=90;}
-for(const e of enemies)if(e.alive){e.x+=e.dir*1.3;if(e.x<e.home-45||e.x>e.home+45)e.dir*=-1;if(Math.abs(player.x+24-e.x)<36&&Math.abs(player.y+35-e.y)<48){if(player.vy>2&&player.y+player.h-e.y<18&&player.y+player.h-e.y>-35){e.alive=false;player.vy=-10;score+=100}else if(player.inv<=0){lives--;player.inv=70;player.vy=-8;if(lives<=0){mode='over';save();end(false);return}}}}
+if(player.y>H+100){lives--;if(lives<=0){mode='over';save();end(false);return}player.x=checkpoint.x;player.y=checkpoint.y;player.vy=0;player.jumps=0;player.inv=90;}
+for(const e of enemies)if(e.alive){e.x+=e.dir*1.3;if(e.x<e.home-45||e.x>e.home+45)e.dir*=-1;if(Math.abs(player.x+24-e.x)<36&&Math.abs(player.y+35-e.y)<48){if(player.vy>2&&player.y+player.h-e.y<18&&player.y+player.h-e.y>-35){e.alive=false;player.vy=-10;player.jumps=0;score+=100}else if(player.inv<=0){lives--;player.inv=70;player.vy=-8;player.jumps=0;if(lives<=0){mode='over';save();end(false);return}}}}
 if(player.inv>0)player.inv--;
 for(const p of pickups)if(!p.got&&Math.hypot(player.x+24-p.x,player.y+35-p.y)<40){p.got=true;if(p.type==='coin'){coins++;score+=10}else score+=100}
 if(player.x+player.w>portal.x&&player.x<portal.x+portal.w&&player.y+player.h>portal.y&&player.y<portal.y+portal.h){score+=500;if(level===9){mode='over';save();end(true);return}else{level++;save();makeLevel();$('world').textContent=worlds[level][0]}}
