@@ -41,7 +41,7 @@ function bootGame(initialStorage = {}) {
     },
     addEventListener: (name, fn) => { listeners[name] = fn; },
     requestAnimationFrame: fn => { nextFrame = fn; return 1; },
-    devicePixelRatio: 1, innerWidth: 1280, innerHeight: 720,
+    devicePixelRatio: 1, innerWidth: 1280, innerHeight: 720, window: { visualViewport: null },
     localStorage: {
       getItem: key => local.has(key) ? local.get(key) : null,
       setItem: (key, value) => local.set(key, String(value))
@@ -53,7 +53,7 @@ function bootGame(initialStorage = {}) {
   const closureEnd = match[1].lastIndexOf('})();');
   assert.notEqual(closureEnd, -1, 'game closure exists for test instrumentation');
   const instrumented = match[1].slice(0, closureEnd) +
-    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, get speedTimer(){return speedTimer}, set speedTimer(v){speedTimer=v}, get shieldTimer(){return shieldTimer}, set shieldTimer(v){shieldTimer=v}, get worldToast(){return worldToast}, update, makeLevel, save, resumeSaved };' +
+    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get viewWidth(){return W}, get viewHeight(){return H}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, get speedTimer(){return speedTimer}, set speedTimer(v){speedTimer=v}, get shieldTimer(){return shieldTimer}, set shieldTimer(v){shieldTimer=v}, get worldToast(){return worldToast}, update, makeLevel, save, resumeSaved };' +
     match[1].slice(closureEnd);
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
@@ -61,9 +61,25 @@ function bootGame(initialStorage = {}) {
     document: sandbox.document,
     elements, listeners, local,
     frame() { assert.equal(typeof nextFrame, 'function'); const fn = nextFrame; nextFrame = null; fn(); },
-    canvas
+    canvas,
+    set sandboxWidth(value) { sandbox.innerWidth=value; },
+    set sandboxHeight(value) { sandbox.innerHeight=value; }
   };
 }
+
+
+test('canvas viewport resizes proportionally to the device aspect ratio without stretching', () => {
+  const game = bootGame();
+  assert.equal(game.debug.viewHeight, 720);
+  assert.equal(game.debug.viewWidth, 1280);
+  game.sandboxWidth = 2400;
+  game.sandboxHeight = 1080;
+  game.listeners.resize();
+  assert.equal(game.debug.viewHeight, 720);
+  assert.equal(Math.round(game.debug.viewWidth), 1600);
+  assert.equal(game.canvas.width, 2400);
+  assert.equal(game.canvas.height, 1080);
+});
 
 test('game boots and draws its opening screen without a missing-player crash', () => {
   const game = bootGame();
