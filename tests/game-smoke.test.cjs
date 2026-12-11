@@ -138,7 +138,6 @@ test('active power-ups expose readable countdowns in the HUD', () => {
   assert.ok(script.includes("Math.ceil(speedTimer/60)+'s'"));
 });
 
-
 test('saved adventures can be continued with restored progress and bounded values', () => {
   const record = {
     saveVersion: 2, hasSave: true, currentWorld: 4, score: 1250,
@@ -153,7 +152,7 @@ test('saved adventures can be continued with restored progress and bounded value
   assert.match(game.elements.get('world').textContent, /OCEAN DREAMS/);
   assert.equal(game.elements.get('score').textContent, '1,250');
   assert.equal(String(game.elements.get('coins').textContent), '17');
-  assert.equal(game.elements.get('lives').textContent, '5');
+  assert.equal(String(game.elements.get('lives').textContent), '5');
   assert.doesNotThrow(() => game.frame());
 });
 
