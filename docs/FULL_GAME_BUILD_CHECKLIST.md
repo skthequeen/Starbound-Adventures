@@ -16,7 +16,7 @@ Status key:
 - [x] Validate the embedded game JavaScript in CI.
 - [ ] Split the monolithic game script into maintainable modules.
 - [ ] Add linting and consistent formatting.
-- [ ] Add automated test coverage for physics, collisions, saving and progression.
+- [~] Expand automated regression coverage for save restoration, corrupt-save fallback and pause/resume; physics and collision edge cases remain.
 - [ ] Add error reporting and a safe recovery path for runtime failures.
 
 ## 2. Player controls and movement
@@ -104,7 +104,7 @@ Status key:
 - [x] Add treasure chests with bonus points and coins.
 - [x] Add temporary protective shield.
 - [x] Add pickup sounds and visual effects.
-- [ ] Add a clear on-screen timer/indicator for temporary abilities.
+- [x] Add a clear on-screen timer/indicator for temporary abilities.
 - [ ] Add a balanced inventory or ability selection system if it improves the platformer.
 - [ ] Add collectible sets and world completion bonuses.
 - [ ] Add costumes/skins for Kairo.
@@ -153,7 +153,7 @@ Status key:
 - [ ] Add confirmation before overwriting a saved adventure.
 - [ ] Add a world/level selection screen.
 - [ ] Add tutorial prompts for first-time players.
-- [ ] Add readable HUD indicators for shield and speed timers.
+- [x] Add readable HUD indicators for shield and speed timers.
 - [ ] Add accessibility options for text size, contrast and reduced motion.
 - [ ] Test all buttons and navigation paths end to end.
 
@@ -212,5 +212,5 @@ Status key:
 
 ## Current verification snapshot
 - Latest known successful Android build: workflow run 48861233756, commit 8b736b7ddb78a2470038ca4b13660fa28deec11a.
-- A later regression suite exposed brittle assertions in the test file. Those assertions have since been rewritten, but the corrected test run must pass before the newer game changes can be considered CI-verified.
+- The brittle static assertions have been replaced. Additional regression tests now cover saved-game restoration with bounded values, corrupt-save fallback and pause/resume. The latest CI run must pass before these changes are considered verified.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
