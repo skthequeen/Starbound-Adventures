@@ -82,5 +82,5 @@ function loop(){ctx.save();update();draw();ctx.restore();requestAnimationFrame(l
 function bind(id,k){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>touch[k]=false}
 bind('left','left');bind('right','right');bind('jump','jump');
 addEventListener('keydown',e=>{if(e.key==='Escape'){pause();return}keys[e.key]=true;if([' ','ArrowLeft','ArrowRight','ArrowUp'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>{keys={};touch={left:false,right:false,jump:false};jumpLatch=false;if(mode==='play')pause()});
-function init(){draw();requestAnimationFrame(loop)}init();
+function init(){makeLevel();$('hud').hidden=true;draw();requestAnimationFrame(loop)}init();
 })();</script></body></html>
