@@ -10,11 +10,12 @@ function bootGame(initialStorage = {}) {
 
   const elements = new Map();
   const getElement = id => {
-    if (!elements.has(id)) elements.set(id, {
-      id, hidden: false, textContent: '', innerHTML: '', onclick: null,
-      style: {}, onpointerdown: null, onpointerup: null,
-      setPointerCapture() {}
-    });
+    if (!elements.has(id)) {
+      const element={id,hidden:false,textContent:'',onclick:null,disabled:false,className:'',style:{},onpointerdown:null,onpointerup:null,setPointerCapture(){}};
+      let markup='';
+      Object.defineProperty(element,'innerHTML',{get(){return markup},set(value){markup=String(value);for(const match of markup.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/g)){const attrs=match[1],buttonId=(attrs.match(/\\bid="([^"]+)"/)||[])[1];if(!buttonId)continue;const child=getElement(buttonId);child.textContent=match[2].replace(/<[^>]*>/g,'').trim();child.disabled=/\\bdisabled(?:\\s|$)/.test(attrs);child.className=(attrs.match(/\\bclass="([^"]*)"/)||[])[1]||'';}}});
+      elements.set(id,element);
+    }
     return elements.get(id);
   };
 
