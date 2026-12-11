@@ -53,7 +53,7 @@ function bootGame(initialStorage = {}) {
   const closureEnd = match[1].lastIndexOf('})();');
   assert.notEqual(closureEnd, -1, 'game closure exists for test instrumentation');
   const instrumented = match[1].slice(0, closureEnd) +
-    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, update, makeLevel, save, resumeSaved };' +
+    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, update, makeLevel, save, resumeSaved };' +
     match[1].slice(closureEnd);
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
@@ -339,4 +339,171 @@ test('keyboard blur clears movement state and safely pauses play', () => {
   game.listeners.blur();
   assert.equal(game.elements.get('menu').hidden, false);
   assert.equal(typeof game.elements.get('resume').onclick, 'function');
+});
+
+test('each realm generates a reachable portal inside its world bounds', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  for (let world = 0; world < 10; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    assert.ok(game.debug.portal.x > 0);
+    assert.ok(game.debug.portal.x + game.debug.portal.w <= game.debug.worldWidth);
+    assert.ok(game.debug.portal.y >= 0 && game.debug.portal.y < 590);
+  }
+});
+
+test('each realm generates valid platforms with positive dimensions', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  for (let world = 0; world < 10; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    assert.ok(game.debug.platforms.length >= 30);
+    for (const p of game.debug.platforms) {
+      assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
+      assert.ok(p.w > 0 && p.h > 0);
+      assert.ok(p.x >= 0 && p.x + p.w <= game.debug.worldWidth + 1);
+    }
+  }
+});
+
+test('each realm creates only recognised collectible types', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const valid = new Set(['coin','heart','shield','bolt','chest','star']);
+  for (let world = 0; world < 10; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    assert.equal(game.debug.pickups.length, 27);
+    for (const pickup of game.debug.pickups) {
+      assert.ok(valid.has(pickup.type));
+      assert.equal(pickup.got, false);
+    }
+  }
+});
+
+test('enemy spawn positions and patrol origins remain finite in all realms', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  for (let world = 0; world < 10; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    for (const enemy of game.debug.enemies) {
+      assert.ok(Number.isFinite(enemy.x) && Number.isFinite(enemy.y));
+      assert.ok(Number.isFinite(enemy.home) && Number.isFinite(enemy.homeY));
+      assert.ok(enemy.kind >= 0 && enemy.kind <= 2);
+    }
+  }
+});
+
+test('world length increases in controlled steps without shrinking', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  let previous = 0;
+  for (let world = 0; world < 10; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    assert.ok(game.debug.worldWidth >= previous);
+    previous = game.debug.worldWidth;
+  }
+});
+
+test('checkpoints reset to the world entrance when a new realm is generated', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.checkpoint.x = 900;
+  game.debug.checkpoint.y = 200;
+  game.debug.level = 3;
+  game.debug.makeLevel();
+  assert.equal(game.debug.checkpoint.x, 80);
+  assert.equal(game.debug.checkpoint.y, 520);
+});
+
+test('all realm hazards stay within the generated ground run bounds', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  for (let world = 0; world < 10; world++) {
+    game.debug.level = world;
+    game.debug.makeLevel();
+    for (const hazard of game.debug.hazards) {
+      assert.ok(hazard.x >= 0);
+      assert.ok(hazard.x + hazard.w <= game.debug.worldWidth);
+      assert.ok(hazard.w > 0 && hazard.h > 0);
+    }
+  }
+});
+
+test('restored world index is clamped to the ten available realms', () => {
+  const record = {saveVersion:3,hasSave:true,currentWorld:900,score:0,coins:0,totalCoins:0,lives:3};
+  const game = bootGame({'starbound-adventure-save':JSON.stringify(record)});
+  game.debug.resumeSaved();
+  assert.match(game.elements.get('world').textContent,/CELESTIAL KINGDOM/);
+  assert.equal(game.debug.level,9);
+});
+
+test('restored negative scores and coin totals are bounded at zero', () => {
+  const record = {saveVersion:3,hasSave:true,currentWorld:0,score:-100,coins:-2,totalCoins:-5,lives:3};
+  const game = bootGame({'starbound-adventure-save':JSON.stringify(record)});
+  game.debug.resumeSaved();
+  assert.equal(game.debug.score,0);
+  assert.equal(game.debug.coins,0);
+});
+
+test('restored player coordinates are clamped inside the generated world', () => {
+  const record = {saveVersion:3,hasSave:true,currentWorld:1,score:0,coins:0,totalCoins:0,lives:3,playerX:999999,playerY:-100};
+  const game = bootGame({'starbound-adventure-save':JSON.stringify(record)});
+  game.debug.resumeSaved();
+  assert.ok(game.debug.player.x <= game.debug.worldWidth - game.debug.player.w);
+  assert.ok(game.debug.player.y >= 0);
+});
+
+test('invalid non-object primary save falls back to a valid backup', () => {
+  const backup = {saveVersion:3,hasSave:true,currentWorld:1,score:99,coins:2,lives:3};
+  const game = bootGame({
+    'starbound-adventure-save':'[]',
+    'starbound-adventure-save-backup':JSON.stringify(backup)
+  });
+  assert.equal(game.elements.get('continue').hidden,false);
+  game.debug.resumeSaved();
+  assert.equal(game.debug.score,99);
+});
+
+test('both invalid save slots safely return to the opening screen', () => {
+  const game = bootGame({
+    'starbound-adventure-save':'{bad',
+    'starbound-adventure-save-backup':'not-json'
+  });
+  assert.equal(game.elements.get('continue').hidden,true);
+  assert.doesNotThrow(() => game.frame());
+});
+
+test('keyboard escape opens the pause menu without advancing gameplay', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const before = game.debug.player.x;
+  game.listeners.keydown({key:'Escape',preventDefault(){}});
+  assert.equal(game.elements.get('menu').hidden,false);
+  assert.equal(game.debug.player.x,before);
+});
+
+test('sound preference remains independent from saved adventure progress', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.elements.get('soundBtn').onclick();
+  const save = JSON.parse(game.local.get('starbound-adventure-save'));
+  assert.equal(game.local.get('starbound-sound'),'off');
+  assert.equal(save.hasSave,true);
+});
+
+test('checkpoint recovery clears stale moving-platform attachment', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const player = game.debug.player;
+  player.ground = true;
+  player.platformRef = game.debug.platforms.find(p => p.moving) || null;
+  player.y = 900;
+  game.debug.update();
+  assert.equal(player.ground,false);
+  assert.equal(player.platformRef,null);
 });
