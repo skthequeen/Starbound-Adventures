@@ -14,3 +14,5 @@ This repository uses Capacitor 6. Run `npm install`, `npx cap add android`, and 
 The workflow produces a debug APK. A signed release APK/AAB for Google Play requires a release keystore and signing configuration.
 
 Build workflow: Android SDK packages are pinned explicitly in CI so the runner does not request the retired legacy `tools` package.
+
+The CI job now installs the Android platform and build-tools packages explicitly.
