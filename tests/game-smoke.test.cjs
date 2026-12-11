@@ -152,7 +152,7 @@ test('saved adventures can be continued with restored progress and bounded value
   assert.equal(game.elements.get('hud').hidden, false);
   assert.match(game.elements.get('world').textContent, /OCEAN DREAMS/);
   assert.equal(game.elements.get('score').textContent, '1,250');
-  assert.equal(game.elements.get('coins').textContent, '17');
+  assert.equal(String(game.elements.get('coins').textContent), '17');
   assert.equal(game.elements.get('lives').textContent, '5');
   assert.doesNotThrow(() => game.frame());
 });
