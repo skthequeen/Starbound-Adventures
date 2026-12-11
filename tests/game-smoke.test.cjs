@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+function startLevel(game) { game.elements.get('start').onclick(); game.elements.get('level0').onclick(); }
+
 function bootGame(initialStorage = {}) {
   const html = fs.readFileSync('www/index.html', 'utf8');
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -124,7 +126,7 @@ test('new adventure starts and the animation loop advances', () => {
 
 test('keyboard input is registered and the sound control is interactive', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   assert.equal(typeof game.listeners.keydown, 'function');
   assert.equal(typeof game.listeners.keyup, 'function');
   assert.equal(typeof game.elements.get('soundBtn').onclick, 'function');
@@ -215,7 +217,7 @@ test('corrupt local save data falls back to a fresh opening screen', () => {
 
 test('pause and resume preserve the active game state', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.elements.get('pauseBtn').onclick();
   assert.equal(game.elements.get('menu').hidden, false);
   assert.equal(typeof game.elements.get('resume').onclick, 'function');
@@ -233,13 +235,13 @@ test('moving platforms are generated, animated and carry a grounded player', () 
   assert.ok(script.includes('player.y+=carriedPlatform.y-carriedPlatform.previousY'));
   assert.ok(script.includes("p.moving?'#263b68'"));
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   assert.doesNotThrow(() => { for (let i = 0; i < 5; i++) game.frame(); });
 });
 
 test('moving platform physics keeps a grounded player aligned with the platform', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.level = 1;
   game.debug.makeLevel();
   const platform = game.debug.platforms.find(p => p.moving);
@@ -260,7 +262,7 @@ test('moving platform physics keeps a grounded player aligned with the platform'
 
 test('jumping from a moving platform releases the platform carry state', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.level = 1;
   game.debug.makeLevel();
   const platform = game.debug.platforms.find(p => p.moving);
@@ -279,7 +281,7 @@ test('jumping from a moving platform releases the platform carry state', () => {
 
 test('variable jump height cuts upward momentum when jump is released', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const player = game.debug.player;
   player.ground = true;
   player.platformRef = null;
@@ -291,7 +293,7 @@ test('variable jump height cuts upward momentum when jump is released', () => {
 
 test('gamepad input is supported without requiring a connected controller', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   assert.doesNotThrow(() => game.debug.update());
   const html = fs.readFileSync('www/index.html', 'utf8');
   assert.ok(html.includes('navigator.getGamepads'));
@@ -301,7 +303,7 @@ test('gamepad input is supported without requiring a connected controller', () =
 
 test('the game pauses and clears held controls when the app is backgrounded', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.document.hidden = true;
   game.listeners['document:visibilitychange']();
   assert.equal(game.elements.get('menu').hidden, false);
@@ -327,7 +329,7 @@ test('save recovery loads the backup when the primary save is corrupt', () => {
 test('new saves use schema version three and retain a previous valid backup', () => {
   const previous = JSON.stringify({saveVersion:2,hasSave:true,currentWorld:0,score:10,coins:1,lives:3});
   const game = bootGame({'starbound-adventure-save':previous});
-  game.elements.get('start').onclick();
+  startLevel(game);
   assert.equal(game.debug.saved.saveVersion, 3);
   assert.equal(game.local.get('starbound-adventure-save-backup'), previous);
   assert.ok(JSON.parse(game.local.get('starbound-adventure-save')).hasSave);
@@ -343,7 +345,7 @@ test('all ten worlds retain unique names, palette and themed icon entries', () =
 
 test('platform and hazard collections are reset cleanly between worlds', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.level = 4;
   game.debug.makeLevel();
   const firstCount = game.debug.platforms.length;
@@ -355,7 +357,7 @@ test('platform and hazard collections are reset cleanly between worlds', () => {
 
 test('all moving platforms have bounded vertical travel and stable base positions', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   for (let world = 1; world < 9; world++) {
     game.debug.level = world;
     game.debug.makeLevel();
@@ -378,7 +380,7 @@ test('touch control pointer handlers are wired for all three buttons', () => {
 
 test('keyboard blur clears movement state and safely pauses play', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.listeners.blur();
   assert.equal(game.elements.get('menu').hidden, false);
   assert.equal(typeof game.elements.get('resume').onclick, 'function');
@@ -386,7 +388,7 @@ test('keyboard blur clears movement state and safely pauses play', () => {
 
 test('each realm generates a reachable portal inside its world bounds', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   for (let world = 0; world < 10; world++) {
     game.debug.level = world;
     game.debug.makeLevel();
@@ -398,7 +400,7 @@ test('each realm generates a reachable portal inside its world bounds', () => {
 
 test('each realm generates valid platforms with positive dimensions', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   for (let world = 0; world < 10; world++) {
     game.debug.level = world;
     game.debug.makeLevel();
@@ -413,7 +415,7 @@ test('each realm generates valid platforms with positive dimensions', () => {
 
 test('each realm creates only recognised collectible types', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const valid = new Set(['coin','heart','shield','bolt','chest','star']);
   for (let world = 0; world < 10; world++) {
     game.debug.level = world;
@@ -428,7 +430,7 @@ test('each realm creates only recognised collectible types', () => {
 
 test('enemy spawn positions and patrol origins remain finite in all realms', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   for (let world = 0; world < 10; world++) {
     game.debug.level = world;
     game.debug.makeLevel();
@@ -442,7 +444,7 @@ test('enemy spawn positions and patrol origins remain finite in all realms', () 
 
 test('world length increases in controlled steps without shrinking', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   let previous = 0;
   for (let world = 0; world < 10; world++) {
     game.debug.level = world;
@@ -454,7 +456,7 @@ test('world length increases in controlled steps without shrinking', () => {
 
 test('checkpoints reset to the world entrance when a new realm is generated', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.checkpoint.x = 900;
   game.debug.checkpoint.y = 200;
   game.debug.level = 3;
@@ -465,7 +467,7 @@ test('checkpoints reset to the world entrance when a new realm is generated', ()
 
 test('all realm hazards stay within the generated ground run bounds', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   for (let world = 0; world < 10; world++) {
     game.debug.level = world;
     game.debug.makeLevel();
@@ -523,7 +525,7 @@ test('both invalid save slots safely return to the opening screen', () => {
 
 test('keyboard escape opens the pause menu without advancing gameplay', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const before = game.debug.player.x;
   game.listeners.keydown({key:'Escape',preventDefault(){}});
   assert.equal(game.elements.get('menu').hidden,false);
@@ -532,7 +534,7 @@ test('keyboard escape opens the pause menu without advancing gameplay', () => {
 
 test('sound preference remains independent from saved adventure progress', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.elements.get('soundBtn').onclick();
   const save = JSON.parse(game.local.get('starbound-adventure-save'));
   assert.equal(game.local.get('starbound-sound'),'off');
@@ -541,7 +543,7 @@ test('sound preference remains independent from saved adventure progress', () =>
 
 test('checkpoint recovery clears stale moving-platform attachment', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const player = game.debug.player;
   player.ground = true;
   player.platformRef = game.debug.platforms.find(p => p.moving) || null;
@@ -553,7 +555,7 @@ test('checkpoint recovery clears stale moving-platform attachment', () => {
 
 test('entering a realm portal advances to the next world and resets the player', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const portal = game.debug.portal;
   game.debug.player.x = portal.x;
   game.debug.player.y = portal.y;
@@ -566,7 +568,7 @@ test('entering a realm portal advances to the next world and resets the player',
 
 test('the final portal completes the adventure and presents the victory screen', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.level = 9;
   game.debug.makeLevel();
   const portal = game.debug.portal;
@@ -580,7 +582,7 @@ test('the final portal completes the adventure and presents the victory screen',
 
 test('enemy patrols remain within their configured movement ranges', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const enemies = game.debug.enemies;
   const ranges = [48,92,68];
   for (let tick=0;tick<120;tick++) game.debug.update();
@@ -592,7 +594,7 @@ test('enemy patrols remain within their configured movement ranges', () => {
 
 test('temporary speed boost counts down and expires cleanly', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.speedTimer=2;
   game.debug.update();
   assert.equal(game.debug.speedTimer,1);
@@ -602,7 +604,7 @@ test('temporary speed boost counts down and expires cleanly', () => {
 
 test('temporary shield counts down and expires cleanly', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   game.debug.shieldTimer=2;
   game.debug.update();
   assert.equal(game.debug.shieldTimer,1);
@@ -612,7 +614,7 @@ test('temporary shield counts down and expires cleanly', () => {
 
 test('player horizontal speed remains capped without a speed boost', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const player = game.debug.player;
   player.vx=100;
   game.debug.update();
@@ -621,7 +623,7 @@ test('player horizontal speed remains capped without a speed boost', () => {
 
 test('player horizontal speed uses the higher cap during a speed boost', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const player = game.debug.player;
   game.debug.speedTimer=20;
   player.vx=100;
@@ -631,7 +633,7 @@ test('player horizontal speed uses the higher cap during a speed boost', () => {
 
 test('world arrival banner timer decreases during active play', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const before = game.debug.worldToast;
   game.debug.update();
   assert.equal(game.debug.worldToast,before-1);
@@ -646,7 +648,7 @@ test('saved lives are clamped to the minimum playable value', () => {
 
 test('player falls back to the last checkpoint without retaining velocity', () => {
   const game=bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const player=game.debug.player;
   game.debug.checkpoint.x=320;
   game.debug.checkpoint.y=440;
@@ -661,7 +663,7 @@ test('player falls back to the last checkpoint without retaining velocity', () =
 
 test('Moonlight Forest uses its handcrafted opening route and bespoke encounters', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const route = game.debug.platforms.filter(p => p.y !== 590).sort((a,b) => a.x-b.x);
   assert.equal(route.length, 27);
   assert.equal(
@@ -678,7 +680,7 @@ test('Moonlight Forest uses its handcrafted opening route and bespoke encounters
 
 test('Moonlight Forest route has conservative jump spacing and a reachable portal', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const route = game.debug.platforms.filter(p => p.y !== 590).sort((a,b) => a.x-b.x);
   assert.equal(route.length, 27);
   assert.ok(590 - route[0].y <= 160, 'opening platform is within the initial jump envelope');
@@ -696,7 +698,7 @@ test('Moonlight Forest route has conservative jump spacing and a reachable porta
 
 test('Moonlight Forest activates its authored midpoint checkpoint on landing', () => {
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   const platform = game.debug.platforms.find(p => p.checkpoint);
   assert.ok(platform, 'the midpoint checkpoint is part of the authored route');
   const player = game.debug.player;
@@ -727,7 +729,7 @@ test('hidden game overlays are actually removed by CSS and the start transition 
   assert.ok(html.includes('#hud[hidden],#abilities[hidden]{display:none!important}'));
   assert.ok(html.includes('max-height:calc(100dvh - 16px)'));
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   assert.equal(game.elements.get('menu').hidden, true);
   assert.equal(game.elements.get('hud').hidden, false);
   assert.equal(game.elements.get('pauseBtn').style.display, 'block');
@@ -741,7 +743,7 @@ test('mobile opening screen never scrolls and gameplay reapplies its canvas view
   assert.match(html, /function draw\\(\\)\\{const d=Math\\.min\\(devicePixelRatio\\|\\|1,2\\);ctx\\.setTransform/);
   assert.match(html, /function loop\\(\\)\\{update\\(\\);draw\\(\\);requestAnimationFrame\\(loop\\)\\}/);
   const game = bootGame();
-  game.elements.get('start').onclick();
+  startLevel(game);
   assert.equal(game.elements.get('pauseBtn').style.display, 'block');
   assert.equal(game.elements.get('hud').hidden, false);
   assert.doesNotThrow(() => game.frame());
@@ -750,11 +752,11 @@ test('mobile opening screen never scrolls and gameplay reapplies its canvas view
 test('arcade menu navigates to world select and only Moonlight Forest is initially unlocked', () => {
  const game=bootGame();
  assert.equal(typeof game.elements.get('start').onclick,'function');
- game.elements.get('start').onclick();
+ startLevel(game);
  assert.equal(game.elements.get('level0').disabled,false);
  for(let i=1;i<10;i++) assert.equal(game.elements.get('level'+i).disabled,true);
  assert.equal(game.elements.get('backHome').textContent,'BACK');
 });
-test('load game is disabled without a saved adventure',()=>{const game=bootGame();game.elements.get('loadGame');game.debug;game.elements.get('start').onclick();game.elements.get('backHome').onclick();assert.equal(game.elements.get('loadGame').disabled,true)});
+test('load game is disabled without a saved adventure',()=>{const game=bootGame();game.elements.get('loadGame');game.debug;startLevel(game);game.elements.get('backHome').onclick();assert.equal(game.elements.get('loadGame').disabled,true)});
 test('new game confirmation protects an existing save',()=>{const record={hasSave:true,unlockedWorld:0};const game=bootGame({'starbound-adventure-save':JSON.stringify(record)});game.elements.get('newGame').onclick();assert.equal(typeof game.elements.get('confirmNewGame').onclick,'function');assert.equal(game.elements.get('cancelNewGame').textContent,'CANCEL')});
-test('portal completion unlocks the next level without loading an unfinished world',()=>{const game=bootGame();game.elements.get('start').onclick();const player=game.debug.player,portal=game.debug.portal;player.x=portal.x;player.y=portal.y;game.debug.update();assert.equal(game.debug.level,0);assert.equal(game.elements.get('level1').disabled,false);assert.equal(game.elements.get('level2').disabled,true)});
+test('portal completion unlocks the next level without loading an unfinished world',()=>{const game=bootGame();startLevel(game);const player=game.debug.player,portal=game.debug.portal;player.x=portal.x;player.y=portal.y;game.debug.update();assert.equal(game.debug.level,0);assert.equal(game.elements.get('level1').disabled,false);assert.equal(game.elements.get('level2').disabled,true)});
