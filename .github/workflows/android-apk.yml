@@ -36,6 +36,8 @@ jobs:
           Path('/tmp/starbound-game.js').write_text(script)
           PY
           node --check /tmp/starbound-game.js
+      - name: Run game smoke tests
+        run: node --test tests/game-smoke.test.cjs
       - name: Generate Android project
         run: |
           npx cap add android
