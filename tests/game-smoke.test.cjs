@@ -617,3 +617,19 @@ test('player falls back to the last checkpoint without retaining velocity', () =
   assert.equal(player.y,440);
   assert.equal(player.vy,0);
 });
+
+test('Moonlight Forest uses its handcrafted opening route and bespoke encounters', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  const route = game.debug.platforms.filter(p => p.y !== 590).sort((a,b) => a.x-b.x);
+  assert.equal(route.length, 27);
+  assert.deepEqual(
+    route.slice(0, 5).map(p => [p.x,p.y,p.w]),
+    [[190,445,150],[345,405,125],[485,365,115],[625,420,160],[800,465,145]]
+  );
+  assert.deepEqual(route.filter(p => p.moving).map(p => p.x), [1260,3000,3790]);
+  assert.ok(game.debug.pickups.some(p => p.type === 'chest'));
+  assert.ok(game.debug.pickups.some(p => p.type === 'shield'));
+  assert.equal(game.debug.worldWidth, 4520);
+  assert.ok(game.debug.portal.x + game.debug.portal.w <= game.debug.worldWidth);
+});
