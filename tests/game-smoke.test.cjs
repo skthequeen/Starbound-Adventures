@@ -53,7 +53,7 @@ function bootGame(initialStorage = {}) {
   const closureEnd = match[1].lastIndexOf('})();');
   assert.notEqual(closureEnd, -1, 'game closure exists for test instrumentation');
   const instrumented = match[1].slice(0, closureEnd) +
-    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get viewWidth(){return W}, get viewHeight(){return H}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, get speedTimer(){return speedTimer}, set speedTimer(v){speedTimer=v}, get shieldTimer(){return shieldTimer}, set shieldTimer(v){shieldTimer=v}, get worldToast(){return worldToast}, update, makeLevel, save, resumeSaved };' +
+    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, get saved(){return saved}, get portal(){return portal}, get hazards(){return hazards}, get pickups(){return pickups}, get enemies(){return enemies}, get checkpoint(){return checkpoint}, get worldWidth(){return worldWidth}, get viewWidth(){return W}, get viewHeight(){return H}, get viewScale(){return viewScale}, get stageOffsetX(){return stageOffsetX}, get stageOffsetY(){return stageOffsetY}, get lives(){return lives}, get score(){return score}, get coins(){return coins}, get speedTimer(){return speedTimer}, set speedTimer(v){speedTimer=v}, get shieldTimer(){return shieldTimer}, set shieldTimer(v){shieldTimer=v}, get worldToast(){return worldToast}, update, makeLevel, save, resumeSaved };' +
     match[1].slice(closureEnd);
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
@@ -68,7 +68,7 @@ function bootGame(initialStorage = {}) {
 }
 
 
-test('canvas viewport resizes proportionally to the device aspect ratio without stretching', () => {
+test('wide phone viewports use a centred 1.9:1 gameplay stage instead of exposing an excessively wide world', () => {
   const game = bootGame();
   assert.equal(game.debug.viewHeight, 720);
   assert.equal(game.debug.viewWidth, 1280);
@@ -76,9 +76,33 @@ test('canvas viewport resizes proportionally to the device aspect ratio without 
   game.sandboxHeight = 1080;
   game.listeners.resize();
   assert.equal(game.debug.viewHeight, 720);
-  assert.equal(Math.round(game.debug.viewWidth), 1600);
+  assert.equal(game.debug.viewWidth, 1368);
+  assert.equal(game.debug.viewScale, 1.5);
+  assert.equal(game.debug.stageOffsetX, 174);
+  assert.equal(game.debug.stageOffsetY, 0);
   assert.equal(game.canvas.width, 2400);
   assert.equal(game.canvas.height, 1080);
+});
+
+test('standard 16:9 screens retain the original full-frame composition', () => {
+  const game = bootGame();
+  game.sandboxWidth = 1280;
+  game.sandboxHeight = 720;
+  game.listeners.resize();
+  assert.equal(game.debug.viewWidth, 1280);
+  assert.equal(game.debug.viewHeight, 720);
+  assert.equal(game.debug.stageOffsetX, 0);
+  assert.equal(game.debug.stageOffsetY, 0);
+});
+
+test('narrower landscape screens centre the game without cropping its vertical playfield', () => {
+  const game = bootGame();
+  game.sandboxWidth = 1280;
+  game.sandboxHeight = 800;
+  game.listeners.resize();
+  assert.equal(game.debug.viewWidth, 1280);
+  assert.equal(game.debug.viewHeight, 720);
+  assert.equal(game.debug.stageOffsetY, 40);
 });
 
 test('game boots and draws its opening screen without a missing-player crash', () => {
