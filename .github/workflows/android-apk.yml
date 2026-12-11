@@ -27,6 +27,15 @@ jobs:
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Install dependencies
         run: npm install
+      - name: Validate game JavaScript
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path('www/index.html').read_text()
+          script = html.split('<script>', 1)[1].split('</script>', 1)[0]
+          Path('/tmp/starbound-game.js').write_text(script)
+          PY
+          node --check /tmp/starbound-game.js
       - name: Generate Android project
         run: |
           npx cap add android
