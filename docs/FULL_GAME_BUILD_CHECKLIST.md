@@ -8,7 +8,7 @@ Status key:
 - [~] Partially implemented or needs further work
 
 ## 1. Project foundation and reliability
-- [x] Redesign the opening title screen with a responsive landscape layout, concise instructions, clear primary/continue actions and compact-phone fallbacks; physical S25 Ultra visual verification remains outstanding.
+- [x] Replace the previous text-heavy landing page with a full-screen arcade-style menu over the illustrated game scene, including title, six menu actions, separate Options and Instructions screens, and compact landscape/mobile layouts; physical S25 Ultra visual verification remains outstanding.
 - [x] Establish the original 2D side-scrolling platformer direction.
 - [x] Establish the ten-world theme and Kairo's original visual identity.
 - [x] Fix game initialisation so the first world exists before the first canvas draw.
@@ -17,7 +17,7 @@ Status key:
 - [x] Validate the embedded game JavaScript in CI.
 - [ ] Split the monolithic game script into maintainable modules.
 - [ ] Add linting and consistent formatting.
-- [x] Expand automated regression coverage to 53 test cases, including moving-platform carry/jump release, save recovery, input, portal progression, cross-world generation and the handcrafted Moonlight Forest route, midpoint checkpoint, conservative platform spacing and final reward. Physical gameplay checks remain.
+- [x] Expand automated regression coverage to 58 test cases, including moving-platform carry/jump release, save recovery, input, portal progression, cross-world generation and the handcrafted Moonlight Forest route, midpoint checkpoint, conservative platform spacing and final reward. Physical gameplay checks remain.
 - [ ] Add error reporting and a safe recovery path for runtime failures.
 
 ## 2. Player controls and movement
@@ -139,20 +139,21 @@ Status key:
 - [ ] Add boss/story milestones.
 - [ ] Add end-of-world results and rewards.
 - [ ] Add final ending sequence and credits.
-- [ ] Add replayable level selection and unlocked-world rules.
+- [x] Add sequential unlocked-world tracking; Level 1 completion unlocks the next slot without launching an unfinished world.
 
 ## 10. Menus and user experience
-- [x] Add opening title screen.
-- [x] Add new adventure.
-- [x] Add continue saved adventure.
+- [x] Add arcade-style opening title screen with Start Game, New Game, Load Game, Options, Instructions and Quit Game.
+- [x] Add level-selection screen with Moonlight Forest unlocked and the remaining nine worlds locked until progression.
+- [x] Add new-game overwrite confirmation and disable Load Game when no save exists.
+- [x] Add saved adventure loading.
 - [x] Add pause and resume.
 - [x] Add save and exit.
 - [x] Add game-over and completion screens.
 - [x] Add sound toggle.
-- [ ] Rebuild menus as a consistent designed UI rather than replacing panel HTML ad hoc.
-- [ ] Add settings screen for sound, music, controls and accessibility.
-- [ ] Add confirmation before overwriting a saved adventure.
-- [ ] Add a world/level selection screen.
+- [x] Rebuild menus as a consistent arcade-style UI with dedicated navigation screens and reusable menu rendering.
+- [~] Add settings screen; sound toggle is implemented, while music, controls and accessibility settings remain future work.
+- [x] Add confirmation before overwriting a saved adventure.
+- [x] Add a world/level selection screen with sequential unlock rules.
 - [ ] Add tutorial prompts for first-time players.
 - [x] Add readable HUD indicators for shield and speed timers.
 - [~] Add keyboard focus visibility, control labels, live world announcements and reduced-motion CSS; text-size and full contrast controls remain.
