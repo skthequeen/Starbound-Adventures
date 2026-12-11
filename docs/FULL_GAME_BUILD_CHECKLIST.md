@@ -16,7 +16,7 @@ Status key:
 - [x] Validate the embedded game JavaScript in CI.
 - [ ] Split the monolithic game script into maintainable modules.
 - [ ] Add linting and consistent formatting.
-- [x] Expand automated regression coverage to 51 test cases, including moving-platform carry/jump release, save recovery, input, portal progression, cross-world generation and the handcrafted opening route. Physical gameplay checks remain.
+- [x] Expand automated regression coverage to 53 test cases, including moving-platform carry/jump release, save recovery, input, portal progression, cross-world generation and the handcrafted Moonlight Forest route, midpoint checkpoint, conservative platform spacing and final reward. Physical gameplay checks remain.
 - [ ] Add error reporting and a safe recovery path for runtime failures.
 
 ## 2. Player controls and movement
@@ -59,14 +59,14 @@ Status key:
 - [x] Add ground gaps and pit visuals.
 - [x] Add platform checkpoints and visible checkpoint flags.
 - [x] Add portal exits and world transitions.
-- [~] Replace repeated procedural sequences with handcrafted level sections; Moonlight Forest now has a bespoke 27-platform route, themed encounters and authored moving-platform placements. The other nine worlds remain procedural.
+- [x] Handcraft Level 1, Moonlight Forest: 27 authored platforms, three moving platforms, themed enemy encounters, collectibles, treasure chests, a fixed midpoint checkpoint and a final-platform star reward. The other nine worlds remain procedural.
 - [ ] Create a difficulty curve for all ten worlds.
 - [ ] Add secret routes and optional challenge rooms.
 - [ ] Add hidden collectibles and completion rewards.
 - [~] Add moving platforms; further vertical traversal sections and level-specific integration remain.
-- [ ] Add level start, mid-point and final challenge pacing.
-- [ ] Play-test every level from start to portal.
-- [ ] Verify every route is completable with the available jump abilities.
+- [x] Add Level 1 start, midpoint checkpoint and final reward pacing; the remaining worlds still need authored pacing.
+- [~] Add automated route-spacing and portal-reachability checks for Level 1; physical-device play-testing remains outstanding for all levels.
+- [~] Verify Level 1's authored route against conservative jump-spacing limits in automated tests; verify actual playability on a physical device before release.
 
 ## 5. Enemies and bosses
 - [x] Add three enemy visual/behaviour variants.
@@ -213,5 +213,5 @@ Status key:
 ## Current verification snapshot
 - Verified Android build: workflow run 48865951000, commit 421b49ed31775933d28a9850c355247713e49cf8. The run completed successfully and produced the `starbound-adventures-debug-apk` artifact (about 3.38 MB). This build includes the 50-task reliability batch; the newly handcrafted level is in the next build.
 - The test suite now contains 51 regression cases. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits, movement bounds and the authored Moonlight Forest route. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
-- Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. Moonlight Forest now uses a handcrafted opening route with three authored moving platforms, planned collectible placement and bespoke enemy encounters. The new level and regression test are awaiting CI verification.
+- Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. Moonlight Forest now has a complete authored 27-platform route, three moving platforms, bespoke enemy encounters, a fixed midpoint checkpoint and a final star reward. Automated tests check the route's conservative jump spacing and portal connection. Physical play-testing is still required before calling it release-verified.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
