@@ -16,7 +16,7 @@ Status key:
 - [x] Validate the embedded game JavaScript in CI.
 - [ ] Split the monolithic game script into maintainable modules.
 - [ ] Add linting and consistent formatting.
-- [~] Expand automated regression coverage for save restoration, corrupt-save fallback and pause/resume; physics and collision edge cases remain.
+- [x] Expand automated regression coverage to 51 test cases, including moving-platform carry/jump release, save recovery, input, portal progression and cross-world generation. Physical gameplay checks remain.
 - [ ] Add error reporting and a safe recovery path for runtime failures.
 
 ## 2. Player controls and movement
@@ -28,11 +28,11 @@ Status key:
 - [x] Add horizontal acceleration and friction.
 - [x] Add fall recovery at the last checkpoint.
 - [ ] Tune acceleration, maximum speed and braking through play-testing.
-- [ ] Add variable jump height based on button hold.
+- [x] Add variable jump height based on button hold.
 - [ ] Add wall collision and safe edge handling.
 - [x] Add vertically moving platforms with player carry physics.
 - [ ] Add one-way platform support.
-- [ ] Add controller/gamepad support.
+- [x] Add controller/gamepad support (left stick, D-pad and face-button jump).
 - [ ] Add remappable controls and left-handed touch layout.
 - [ ] Test controls across small and large phone screens.
 
@@ -43,7 +43,7 @@ Status key:
 - [x] Add damage invulnerability frames.
 - [x] Add knockback after damage.
 - [x] Add checkpoint-based fall recovery.
-- [ ] Add collision test cases for corners, high speed and overlapping objects.
+- [~] Add regression coverage for moving-platform carry, damage recovery, enemy patrol bounds and player speed caps; corner/high-speed overlap cases remain.
 - [ ] Add breakable platforms.
 - [ ] Add crumble/falling platforms.
 - [ ] Add moving hazards.
@@ -154,7 +154,7 @@ Status key:
 - [ ] Add a world/level selection screen.
 - [ ] Add tutorial prompts for first-time players.
 - [x] Add readable HUD indicators for shield and speed timers.
-- [ ] Add accessibility options for text size, contrast and reduced motion.
+- [~] Add keyboard focus visibility, control labels, live world announcements and reduced-motion CSS; text-size and full contrast controls remain.
 - [ ] Test all buttons and navigation paths end to end.
 
 ## 11. Audio and feedback
@@ -176,8 +176,8 @@ Status key:
 - [x] Save world, score, coins and lives.
 - [x] Add a save schema version.
 - [x] Bound restored world index, score, coins and lives.
-- [ ] Add migration rules for future save versions.
-- [ ] Add backup/recovery for corrupt save data.
+- [x] Advance save schema to version 3 while accepting existing version 2 records.
+- [x] Add backup/recovery for corrupt save data.
 - [ ] Add explicit new-game overwrite confirmation.
 - [ ] Test save/restore after app close, crash and Android process recreation.
 - [ ] Verify all unlocked content and rewards restore correctly.
@@ -201,7 +201,7 @@ Status key:
 - [ ] Profile frame rate on low-, mid- and high-range Android devices.
 - [ ] Optimise memory, rendering and audio resource lifecycles.
 - [ ] Test long play sessions for leaks and performance degradation.
-- [ ] Test app backgrounding, incoming calls and interrupted sessions.
+- [~] Pause safely and clear held inputs when the app is backgrounded; incoming-call and process interruption testing remains.
 - [ ] Test offline operation.
 - [ ] Test all ten worlds, all collectibles, all enemies and all endings.
 - [ ] Conduct usability testing with players unfamiliar with the game.
@@ -211,7 +211,7 @@ Status key:
 - [ ] Publish release documentation and known limitations.
 
 ## Current verification snapshot
-- Latest known successful Android build: workflow run 48861233756, commit 8b736b7ddb78a2470038ca4b13660fa28deec11a.
-- The saved-game restoration, corrupt-save fallback and pause/resume regression tests pass in the latest completed test stage. A compatibility fallback for rounded rectangles has been added for older Android WebViews.
-- Moving platforms now oscillate vertically in selected realms, carry the player while grounded, and have dedicated regression coverage. The current Android workflow must pass before this newest change is considered verified.
+- Previous verified Android build: workflow run 48864800525, commit 9dd2ffd02f0e895a0c30a3d7393628feccef6d67. The current batch is awaiting a fresh build.
+- The test suite now contains 51 regression cases. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits and movement bounds. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
+- Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. The newest CI run must pass before this batch is considered verified.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
