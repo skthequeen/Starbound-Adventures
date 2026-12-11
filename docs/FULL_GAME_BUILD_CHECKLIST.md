@@ -34,7 +34,7 @@ Status key:
 - [ ] Add one-way platform support.
 - [x] Add controller/gamepad support (left stick, D-pad and face-button jump).
 - [ ] Add remappable controls and left-handed touch layout.
-- [~] Add aspect-ratio-aware canvas resizing; physical testing across small and large phone screens remains.
+- [x] Constrain ultra-wide phone gameplay to a centred 1.9:1 stage, preserve the designed 16:9 frame on standard screens, and centre narrower landscape screens without cropping; physical testing remains.
 
 ## 3. Collision, hazards and physics
 - [x] Add platform landing collision.
@@ -156,7 +156,7 @@ Status key:
 - [x] Add readable HUD indicators for shield and speed timers.
 - [~] Add keyboard focus visibility, control labels, live world announcements and reduced-motion CSS; text-size and full contrast controls remain.
 - [ ] Test all buttons and navigation paths end to end.
-- [x] Make the game canvas adapt to the device viewport without stretching the 16:9 gameplay height.
+- [x] Fit the game to the device viewport without stretching: standard screens retain the original 16:9 composition, ultra-wide phones use a centred 1.9:1 gameplay stage, and narrower landscape screens are vertically centred.
 - [x] Configure Android builds to launch in landscape orientation.
 
 ## 11. Audio and feedback
@@ -189,7 +189,7 @@ Status key:
 - [x] Add GitHub Actions Android debug APK workflow.
 - [x] Pin Android SDK platform and build-tools versions.
 - [x] Upload debug APK as a workflow artifact on successful builds.
-- [ ] Verify APK installation, automatic landscape launch and responsive screen fit on a physical Android device.
+- [ ] Verify APK installation, automatic landscape launch and responsive screen fit on a physical Android device, especially Samsung Galaxy S25 Ultra.
 - [ ] Test touch input, sound, orientation, pause/resume and persistence on device.
 - [ ] Add app icon, adaptive icon and splash screen.
 - [ ] Add package identity, app versioning and release notes.
@@ -214,6 +214,12 @@ Status key:
 
 ## Current verification snapshot
 - Verified Android build: workflow run 48865951000, commit 421b49ed31775933d28a9850c355247713e49cf8. The run completed successfully and produced the `starbound-adventures-debug-apk` artifact (about 3.38 MB). This build includes the 50-task reliability batch; the newly handcrafted level is in the next build.
-- The test suite now contains 54 regression cases, including viewport resizing. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits, movement bounds and the authored Moonlight Forest route. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
+- The test suite now contains expanded regression coverage for viewport resizing across standard 16:9, ultra-wide 1.9:1-capped, and narrower landscape screens. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits, movement bounds and the authored Moonlight Forest route. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
 - Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. Moonlight Forest now has a complete authored 27-platform route, three moving platforms, bespoke enemy encounters, a fixed midpoint checkpoint and a final star reward. Automated tests check the route's conservative jump spacing and portal connection. Physical play-testing is still required before calling it release-verified.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
+
+
+## Latest mobile viewport correction
+- [x] Replace the previous full-width logical viewport, which exposed too much horizontal world on ultra-wide phones, with a centred gameplay stage capped at 1.9:1. The stage keeps its 720-unit design height, uses a maximum logical width of 1368, and is uniformly scaled and centred in the actual viewport. The surrounding screen remains filled by the page background; gameplay is not stretched or cropped.
+- [x] Use the visual viewport dimensions when available and add regression tests for 16:9, ultra-wide 2400×1080, and narrower 1280×800 landscape viewports.
+- [ ] Confirm the visual result, touch target placement and safe-area behaviour on a physical Galaxy S25 Ultra before signing off Level 1.
