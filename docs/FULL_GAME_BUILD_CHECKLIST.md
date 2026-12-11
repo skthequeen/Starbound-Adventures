@@ -1,0 +1,216 @@
+# Starbound Adventures: full game build checklist
+
+This is the living end-to-end production checklist. It is not limited to a 100-task batch. Items are marked only when the implementation exists; verification is tracked separately.
+
+Status key:
+- [x] Implemented in the repository (not necessarily fully play-tested)
+- [ ] Not yet implemented
+- [~] Partially implemented or needs further work
+
+## 1. Project foundation and reliability
+- [x] Establish the original 2D side-scrolling platformer direction.
+- [x] Establish the ten-world theme and Kairo's original visual identity.
+- [x] Fix game initialisation so the first world exists before the first canvas draw.
+- [x] Add a Node-based smoke-test harness.
+- [x] Run smoke tests in the Android CI workflow before packaging.
+- [x] Validate the embedded game JavaScript in CI.
+- [ ] Split the monolithic game script into maintainable modules.
+- [ ] Add linting and consistent formatting.
+- [ ] Add automated test coverage for physics, collisions, saving and progression.
+- [ ] Add error reporting and a safe recovery path for runtime failures.
+
+## 2. Player controls and movement
+- [x] Add keyboard movement.
+- [x] Add on-screen touch movement and jump controls.
+- [x] Add double jump.
+- [x] Add jump input buffering.
+- [x] Add coyote-time jumping.
+- [x] Add horizontal acceleration and friction.
+- [x] Add fall recovery at the last checkpoint.
+- [ ] Tune acceleration, maximum speed and braking through play-testing.
+- [ ] Add variable jump height based on button hold.
+- [ ] Add wall collision and safe edge handling.
+- [ ] Add moving-platform support.
+- [ ] Add one-way platform support.
+- [ ] Add controller/gamepad support.
+- [ ] Add remappable controls and left-handed touch layout.
+- [ ] Test controls across small and large phone screens.
+
+## 3. Collision, hazards and physics
+- [x] Add platform landing collision.
+- [x] Add enemy stomp detection.
+- [x] Add spike hazards.
+- [x] Add damage invulnerability frames.
+- [x] Add knockback after damage.
+- [x] Add checkpoint-based fall recovery.
+- [ ] Add collision test cases for corners, high speed and overlapping objects.
+- [ ] Add breakable platforms.
+- [ ] Add crumble/falling platforms.
+- [ ] Add moving hazards.
+- [ ] Add water/underwater movement rules.
+- [ ] Add lava and environmental damage rules.
+- [ ] Verify that no generated layout has an impossible jump or unavoidable hazard.
+
+## 4. World and level design
+- [x] Create ten named themed worlds.
+- [x] Add ten platform layout sequences.
+- [x] Add world-specific platform colours.
+- [x] Add world-specific background palettes and silhouettes.
+- [x] Add ground gaps and pit visuals.
+- [x] Add platform checkpoints and visible checkpoint flags.
+- [x] Add portal exits and world transitions.
+- [ ] Replace repeated procedural sequences with handcrafted level sections.
+- [ ] Create a difficulty curve for all ten worlds.
+- [ ] Add secret routes and optional challenge rooms.
+- [ ] Add hidden collectibles and completion rewards.
+- [ ] Add moving platforms and vertical traversal sections.
+- [ ] Add level start, mid-point and final challenge pacing.
+- [ ] Play-test every level from start to portal.
+- [ ] Verify every route is completable with the available jump abilities.
+
+## 5. Enemies and bosses
+- [x] Add three enemy visual/behaviour variants.
+- [x] Add patrol movement and variant-specific speeds.
+- [x] Add enemy stomp defeat.
+- [x] Scale enemy speed modestly with world progression.
+- [ ] Add enemy health and hit feedback where appropriate.
+- [ ] Add ranged enemy behaviour.
+- [ ] Add flying and charging enemy behaviours with clear tells.
+- [ ] Add enemy spawn/despawn rules outside the camera.
+- [ ] Add at least one original boss per world or a smaller set of memorable world bosses.
+- [ ] Add boss arenas, attack phases and vulnerability windows.
+- [ ] Add boss health UI and victory sequences.
+- [ ] Balance enemy difficulty through repeat play-testing.
+
+## 6. Kairo character and animation
+- [x] Draw Kairo as an original canvas character.
+- [x] Establish silver-white spiky hair and blue eyes.
+- [x] Add navy/electric-blue outfit details and star clasp.
+- [x] Add directional facing.
+- [x] Add running leg motion.
+- [x] Add jump/air electrical accents.
+- [x] Add landing squash and dust feedback.
+- [ ] Add idle breathing and blinking.
+- [ ] Add a complete run cycle with readable foot placement.
+- [ ] Add jump ascent, apex, fall and landing poses.
+- [ ] Add hurt, shielded, victory and defeat animations.
+- [ ] Decide whether to replace vector drawing with a consistent production sprite sheet.
+- [ ] Check character silhouette and readability against every world palette.
+
+## 7. Power-ups, collectibles and rewards
+- [x] Add coins and stars.
+- [x] Add heart pickups.
+- [x] Add temporary speed boost.
+- [x] Add treasure chests with bonus points and coins.
+- [x] Add temporary protective shield.
+- [x] Add pickup sounds and visual effects.
+- [ ] Add a clear on-screen timer/indicator for temporary abilities.
+- [ ] Add a balanced inventory or ability selection system if it improves the platformer.
+- [ ] Add collectible sets and world completion bonuses.
+- [ ] Add costumes/skins for Kairo.
+- [ ] Add companion collectibles with meaningful, balanced effects.
+- [ ] Add reward feedback and collection summaries.
+- [ ] Verify reward values and prevent farming/exploit loops.
+
+## 8. Art, animation and effects
+- [x] Add ten world palettes.
+- [x] Add parallax background shapes.
+- [x] Add themed environmental silhouettes.
+- [x] Add platform surface treatments.
+- [x] Add portal artwork.
+- [x] Add pickup visuals for current collectible types.
+- [ ] Create a cohesive original asset set for each world.
+- [ ] Add layered foreground scenery and depth.
+- [ ] Add animated environmental elements per world.
+- [ ] Add particles for coins, stars, chests, shield and speed.
+- [ ] Add weather effects where appropriate.
+- [ ] Add transitions between worlds.
+- [ ] Optimise canvas drawing and avoid unnecessary per-frame allocations.
+
+## 9. Story and progression
+- [x] Establish Kairo and the ten enchanted realms.
+- [x] Add world arrival banners.
+- [x] Add portal-based world progression.
+- [x] Add score, coins and lives.
+- [ ] Write a concise original story arc across the ten worlds.
+- [ ] Add short dialogue/intro scenes without interrupting play.
+- [ ] Add world objectives and completion conditions.
+- [ ] Add boss/story milestones.
+- [ ] Add end-of-world results and rewards.
+- [ ] Add final ending sequence and credits.
+- [ ] Add replayable level selection and unlocked-world rules.
+
+## 10. Menus and user experience
+- [x] Add opening title screen.
+- [x] Add new adventure.
+- [x] Add continue saved adventure.
+- [x] Add pause and resume.
+- [x] Add save and exit.
+- [x] Add game-over and completion screens.
+- [x] Add sound toggle.
+- [ ] Rebuild menus as a consistent designed UI rather than replacing panel HTML ad hoc.
+- [ ] Add settings screen for sound, music, controls and accessibility.
+- [ ] Add confirmation before overwriting a saved adventure.
+- [ ] Add a world/level selection screen.
+- [ ] Add tutorial prompts for first-time players.
+- [ ] Add readable HUD indicators for shield and speed timers.
+- [ ] Add accessibility options for text size, contrast and reduced motion.
+- [ ] Test all buttons and navigation paths end to end.
+
+## 11. Audio and feedback
+- [x] Add synthesised jump sound.
+- [x] Add collection and power-up sounds.
+- [x] Add enemy defeat sound.
+- [x] Add damage/fall feedback sound.
+- [x] Add persistent sound on/off preference.
+- [ ] Compose original background music themes for the worlds.
+- [ ] Add separate music and effects volume controls.
+- [ ] Add world transition and boss music cues.
+- [ ] Add audio ducking and prevent overlapping sound overload.
+- [ ] Test audio behaviour on Android devices and after app resume.
+
+## 12. Save data and progression safety
+- [x] Save progress locally.
+- [x] Save player position and checkpoint.
+- [x] Save collected pickups and defeated enemies.
+- [x] Save world, score, coins and lives.
+- [x] Add a save schema version.
+- [x] Bound restored world index, score, coins and lives.
+- [ ] Add migration rules for future save versions.
+- [ ] Add backup/recovery for corrupt save data.
+- [ ] Add explicit new-game overwrite confirmation.
+- [ ] Test save/restore after app close, crash and Android process recreation.
+- [ ] Verify all unlocked content and rewards restore correctly.
+
+## 13. Android packaging and release
+- [x] Add Capacitor Android wrapper configuration.
+- [x] Add GitHub Actions Android debug APK workflow.
+- [x] Pin Android SDK platform and build-tools versions.
+- [x] Upload debug APK as a workflow artifact on successful builds.
+- [ ] Verify APK installation and launch on a physical Android device.
+- [ ] Test touch input, sound, orientation, pause/resume and persistence on device.
+- [ ] Add app icon, adaptive icon and splash screen.
+- [ ] Add package identity, app versioning and release notes.
+- [ ] Configure a secure release keystore outside the repository.
+- [ ] Build and verify signed release APK.
+- [ ] Build and verify signed Android App Bundle (AAB).
+- [ ] Complete Play Console listing, privacy declarations and content rating.
+- [ ] Run pre-release checks on supported Android versions and screen sizes.
+
+## 14. Performance, quality and launch
+- [ ] Profile frame rate on low-, mid- and high-range Android devices.
+- [ ] Optimise memory, rendering and audio resource lifecycles.
+- [ ] Test long play sessions for leaks and performance degradation.
+- [ ] Test app backgrounding, incoming calls and interrupted sessions.
+- [ ] Test offline operation.
+- [ ] Test all ten worlds, all collectibles, all enemies and all endings.
+- [ ] Conduct usability testing with players unfamiliar with the game.
+- [ ] Fix all critical and high-severity defects.
+- [ ] Freeze release scope and create a release candidate.
+- [ ] Produce a verified final APK and AAB.
+- [ ] Publish release documentation and known limitations.
+
+## Current verification snapshot
+- Latest known successful Android build: workflow run 48861233756, commit 8b736b7ddb78a2470038ca4b13660fa28deec11a.
+- A later regression suite exposed brittle assertions in the test file. Those assertions have since been rewritten, but the corrected test run must pass before the newer game changes can be considered CI-verified.
+- A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
