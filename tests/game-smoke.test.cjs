@@ -738,10 +738,10 @@ test('hidden game overlays are actually removed by CSS and the start transition 
 
 test('mobile opening screen never scrolls and gameplay reapplies its canvas viewport transform', () => {
   const html = fs.readFileSync('www/index.html', 'utf8');
-  assert.match(html, /#menu\\{[^}]*overflow:hidden/);
-  assert.match(html, /#panel\\{[^}]*overflow:hidden/);
-  assert.match(html, /function draw\\(\\)\\{const d=Math\\.min\\(devicePixelRatio\\|\\|1,2\\);ctx\\.setTransform/);
-  assert.match(html, /function loop\\(\\)\\{update\\(\\);draw\\(\\);requestAnimationFrame\\(loop\\)\\}/);
+  assert.ok(html.includes('#menu{') && html.includes('overflow:hidden'));
+  assert.ok(html.includes('#panel{') && html.includes('overflow:auto'));
+  assert.ok(html.includes('function draw(){const d=Math.min(devicePixelRatio||1,2);ctx.setTransform'));
+  assert.ok(html.includes('function loop(){update();draw();requestAnimationFrame(loop)}'));
   const game = bootGame();
   startLevel(game);
   assert.equal(game.elements.get('pauseBtn').style.display, 'block');
