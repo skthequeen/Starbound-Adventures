@@ -48,8 +48,14 @@ function bootGame(initialStorage = {}) {
     console, Math, JSON, Number, Array, Object, String, Date
   };
 
-  vm.runInNewContext(match[1], sandbox, { timeout: 1000 });
+  const closureEnd = match[1].lastIndexOf('})();');
+  assert.notEqual(closureEnd, -1, 'game closure exists for test instrumentation');
+  const instrumented = match[1].slice(0, closureEnd) +
+    'globalThis.__gameTest = { get platforms(){return platforms}, get player(){return player}, get level(){return level}, set level(v){level=v}, get frameNumber(){return frame}, set frameNumber(v){frame=v}, get keys(){return keys}, update, makeLevel };' +
+    match[1].slice(closureEnd);
+  vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
+    debug: sandbox.__gameTest,
     elements, listeners, local,
     frame() { assert.equal(typeof nextFrame, 'function'); const fn = nextFrame; nextFrame = null; fn(); },
     canvas
