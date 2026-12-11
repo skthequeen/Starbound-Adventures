@@ -43,8 +43,7 @@ ellipse(24,34,29,39,'#10142f22');
 ctx.fillStyle='#42c9ff';ctx.beginPath();ctx.moveTo(12,39);ctx.lineTo(-3,55+Math.sin(frame*.18)*3);ctx.lineTo(15,51);ctx.closePath();ctx.fill();
 ctx.fillStyle='#b8f5ff';ctx.beginPath();ctx.moveTo(13,41);ctx.lineTo(3,55);ctx.lineTo(17,48);ctx.closePath();ctx.fill();
 // legs, shorts and trainers
-round(9,53,15,18,5,'#222b4b');round(26,53,14,18,5,'#222b4b');
-round(5,66,19,8,4,'#e8f6ff');round(25,66,19,8,4,'#e8f6ff');round(7,69,18,5,3,'#43a9e9');round(27,69,18,5,3,'#43a9e9');
+const stride=p.ground?Math.sin(frame*.34)*Math.min(4,Math.abs(p.vx)*.8):0;ctx.save();ctx.translate(0,stride);round(9,53,15,18,5,'#222b4b');round(5,66,19,8,4,'#e8f6ff');round(7,69,18,5,3,'#43a9e9');ctx.restore();ctx.save();ctx.translate(0,-stride);round(26,53,14,18,5,'#222b4b');round(25,66,19,8,4,'#e8f6ff');round(27,69,18,5,3,'#43a9e9');ctx.restore();
 round(8,46,32,17,8,'#17264b');round(12,48,24,4,2,'#4a9bd5');
 round(7,27,34,27,10,'#14264b');round(10,30,28,20,8,'#2475b8');
 round(18,29,12,24,4,'#f3f7ff');round(20,31,8,18,3,'#d9eaff');
