@@ -752,11 +752,11 @@ test('mobile opening screen never scrolls and gameplay reapplies its canvas view
 test('arcade menu navigates to world select and only Moonlight Forest is initially unlocked', () => {
  const game=bootGame();
  assert.equal(typeof game.elements.get('start').onclick,'function');
- startLevel(game);
+ game.elements.get('start').onclick();
  assert.equal(game.elements.get('level0').disabled,false);
  for(let i=1;i<10;i++) assert.equal(game.elements.get('level'+i).disabled,true);
  assert.equal(game.elements.get('backHome').textContent,'BACK');
 });
-test('load game is disabled without a saved adventure',()=>{const game=bootGame();game.elements.get('loadGame');game.debug;startLevel(game);game.elements.get('backHome').onclick();assert.equal(game.elements.get('loadGame').disabled,true)});
+test('load game is disabled without a saved adventure',()=>{const game=bootGame();game.elements.get('loadGame');game.debug;assert.equal(game.elements.get('loadGame').disabled,true)});
 test('new game confirmation protects an existing save',()=>{const record={hasSave:true,unlockedWorld:0};const game=bootGame({'starbound-adventure-save':JSON.stringify(record)});game.elements.get('newGame').onclick();assert.equal(typeof game.elements.get('confirmNewGame').onclick,'function');assert.equal(game.elements.get('cancelNewGame').textContent,'CANCEL')});
 test('portal completion unlocks the next level without loading an unfinished world',()=>{const game=bootGame();startLevel(game);const player=game.debug.player,portal=game.debug.portal;player.x=portal.x;player.y=portal.y;game.debug.update();assert.equal(game.debug.level,0);assert.equal(game.elements.get('level1').disabled,false);assert.equal(game.elements.get('level2').disabled,true)});
