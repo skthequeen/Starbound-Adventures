@@ -16,3 +16,7 @@ The workflow produces a debug APK. A signed release APK/AAB for Google Play requ
 Build workflow: Android SDK packages are pinned explicitly in CI so the runner does not request the retired legacy `tools` package.
 
 The CI job now installs the Android platform and build-tools packages explicitly.
+
+## Production checklist
+
+The living end-to-end implementation and release checklist is maintained in [docs/FULL_GAME_BUILD_CHECKLIST.md](docs/FULL_GAME_BUILD_CHECKLIST.md). It covers gameplay, level design, enemies and bosses, Kairo, art, story, UI, audio, saving, Android release and launch verification. Items are checked off only when implemented; testing status is recorded separately.
