@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function bootGame() {
+function bootGame(initialStorage = {}) {
   const html = fs.readFileSync('www/index.html', 'utf8');
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(match, 'game script exists');
@@ -30,7 +30,7 @@ function bootGame() {
   const canvas = { width: 0, height: 0, getContext: () => context };
   const listeners = {};
   let nextFrame = null;
-  const local = new Map();
+  const local = new Map(Object.entries(initialStorage));
 
   const sandbox = {
     document: {
@@ -136,4 +136,42 @@ test('active power-ups expose readable countdowns in the HUD', () => {
   const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
   assert.ok(script.includes("Math.ceil(shieldTimer/60)+'s'"));
   assert.ok(script.includes("Math.ceil(speedTimer/60)+'s'"));
+});
+
+
+test('saved adventures can be continued with restored progress and bounded values', () => {
+  const record = {
+    saveVersion: 2, hasSave: true, currentWorld: 4, score: 1250,
+    coins: 17, totalCoins: 42, lives: 99, playerX: 900,
+    playerY: 9999, checkpointX: 850, checkpointY: 500,
+    pickups: [], enemies: []
+  };
+  const game = bootGame({ 'starbound-adventure-save': JSON.stringify(record) });
+  assert.equal(game.elements.get('continue').hidden, false);
+  game.elements.get('continue').onclick();
+  assert.equal(game.elements.get('hud').hidden, false);
+  assert.match(game.elements.get('world').textContent, /OCEAN DREAMS/);
+  assert.equal(game.elements.get('score').textContent, '1,250');
+  assert.equal(game.elements.get('coins').textContent, '17');
+  assert.equal(game.elements.get('lives').textContent, '5');
+  assert.doesNotThrow(() => game.frame());
+});
+
+test('corrupt local save data falls back to a fresh opening screen', () => {
+  const game = bootGame({ 'starbound-adventure-save': '{not valid json' });
+  assert.equal(game.elements.get('continue').hidden, true);
+  assert.equal(game.elements.get('hud').hidden, true);
+  assert.doesNotThrow(() => game.frame());
+});
+
+test('pause and resume preserve the active game state', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.elements.get('pauseBtn').onclick();
+  assert.equal(game.elements.get('menu').hidden, false);
+  assert.equal(typeof game.elements.get('resume').onclick, 'function');
+  game.elements.get('resume').onclick();
+  assert.equal(game.elements.get('menu').hidden, true);
+  assert.equal(game.elements.get('hud').hidden, false);
+  assert.doesNotThrow(() => game.frame());
 });
