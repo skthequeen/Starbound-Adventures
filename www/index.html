@@ -19,7 +19,7 @@ function round(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
 function makeLevel(){worldWidth=4200+level*180;platforms=[{x:0,y:590,w:worldWidth,h:150}];pickups=[];enemies=[];
 for(let i=0;i<24;i++){let x=220+i*155,y=420-(i%4)*45,w=115+(i%3)*20;platforms.push({x,y,w,h:22});pickups.push({x:x+w/2,y:y-34,type:i%4===0?'star':'coin',got:false});if(i%5===2)enemies.push({x:x+35,y:y-18,home:x+35,dir:1,alive:true})}
-portal={x:worldWidth-170,y:480,w:70,h:110};player={x:80,y:500,w:48,h:70,vx:0,vy:0,ground:false,face:1,inv:0};camera=0;updateHud()}
+portal={x:worldWidth-170,y:480,w:70,h:110};checkpoint={x:80,y:520};player={x:80,y:500,w:48,h:70,vx:0,vy:0,ground:false,face:1,inv:0};camera=0;updateHud()}
 function updateHud(){$('world').textContent=worlds[level][4]+' WORLD '+String(level+1).padStart(2,'0')+' · '+worlds[level][0];$('score').textContent=score.toLocaleString();$('coins').textContent=coins;$('lives').textContent=lives}
 function save(){try{saved={hasSave:true,best:Math.max(saved.best||0,score),totalCoins:(saved.totalCoins||0),unlockedWorld:Math.max(saved.unlockedWorld||0,level),currentWorld:level,score,coins,lives};localStorage.setItem('starbound-adventure-save',JSON.stringify(saved));$('continue').hidden=!saved.hasSave}catch(e){}}
 function showPlay(){mode='play';$('menu').hidden=true;$('hud').hidden=false;$('controls').style.display='flex';$('pauseBtn').style.display='block';jumpLatch=false;keys={};touch={left:false,right:false,jump:false}}
