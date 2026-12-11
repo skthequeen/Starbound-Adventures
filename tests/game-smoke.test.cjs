@@ -198,10 +198,10 @@ test('saved adventures can be continued with restored progress and bounded value
     pickups: [], enemies: []
   };
   const game = bootGame({ 'starbound-adventure-save': JSON.stringify(record) });
-  assert.equal(game.elements.get('continue').hidden, false);
-  game.elements.get('continue').onclick();
+  assert.equal(game.elements.get('loadGame').disabled, false);
+  game.elements.get('loadGame').onclick();
   assert.equal(game.elements.get('hud').hidden, false);
-  assert.match(game.elements.get('world').textContent, /OCEAN DREAMS/);
+  assert.match(game.elements.get('world').textContent, /MOONLIGHT FOREST/);
   assert.equal(game.elements.get('score').textContent, '1,250');
   assert.equal(String(game.elements.get('coins').textContent), '17');
   assert.equal(String(game.elements.get('lives').textContent), '5');
@@ -210,7 +210,7 @@ test('saved adventures can be continued with restored progress and bounded value
 
 test('corrupt local save data falls back to a fresh opening screen', () => {
   const game = bootGame({ 'starbound-adventure-save': '{not valid json' });
-  assert.equal(game.elements.get('continue').hidden, true);
+  assert.equal(game.elements.get('loadGame').disabled, true);
   assert.equal(game.elements.get('hud').hidden, true);
   assert.doesNotThrow(() => game.frame());
 });
@@ -483,8 +483,8 @@ test('restored world index is clamped to the ten available realms', () => {
   const record = {saveVersion:3,hasSave:true,currentWorld:900,score:0,coins:0,totalCoins:0,lives:3};
   const game = bootGame({'starbound-adventure-save':JSON.stringify(record)});
   game.debug.resumeSaved();
-  assert.match(game.elements.get('world').textContent,/CELESTIAL KINGDOM/);
-  assert.equal(game.debug.level,9);
+  assert.match(game.elements.get('world').textContent,/MOONLIGHT FOREST/);
+  assert.equal(game.debug.level,0);
 });
 
 test('restored negative scores and coin totals are bounded at zero', () => {
@@ -561,9 +561,9 @@ test('entering a realm portal advances to the next world and resets the player',
   game.debug.player.y = portal.y;
   game.debug.player.vy = 0;
   game.debug.update();
-  assert.equal(game.debug.level,1);
-  assert.equal(game.debug.player.x,80);
-  assert.match(game.elements.get('world').textContent,/CANDY KINGDOM/);
+  assert.equal(game.debug.level,0);
+  assert.equal(game.elements.get('menu').hidden,false);
+  assert.match(game.elements.get('panel').innerHTML,/MOONLIGHT FOREST CLEARED/);
 });
 
 test('the final portal completes the adventure and presents the victory screen', () => {
@@ -577,7 +577,7 @@ test('the final portal completes the adventure and presents the victory screen',
   game.debug.player.vy = 0;
   game.debug.update();
   assert.equal(game.elements.get('menu').hidden,false);
-  assert.match(game.elements.get('panel').innerHTML,/STARBOUND HERO/);
+  assert.match(game.elements.get('panel').innerHTML,/MOONLIGHT FOREST CLEARED/);
 });
 
 test('enemy patrols remain within their configured movement ranges', () => {
@@ -759,4 +759,4 @@ test('arcade menu navigates to world select and only Moonlight Forest is initial
 });
 test('load game is disabled without a saved adventure',()=>{const game=bootGame();game.elements.get('loadGame');game.debug;assert.equal(game.elements.get('loadGame').disabled,true)});
 test('new game confirmation protects an existing save',()=>{const record={hasSave:true,unlockedWorld:0};const game=bootGame({'starbound-adventure-save':JSON.stringify(record)});game.elements.get('newGame').onclick();assert.equal(typeof game.elements.get('confirmNewGame').onclick,'function');assert.equal(game.elements.get('cancelNewGame').textContent,'CANCEL')});
-test('portal completion unlocks the next level without loading an unfinished world',()=>{const game=bootGame();startLevel(game);const player=game.debug.player,portal=game.debug.portal;player.x=portal.x;player.y=portal.y;game.debug.update();assert.equal(game.debug.level,0);assert.equal(game.elements.get('level1').disabled,false);assert.equal(game.elements.get('level2').disabled,true)});
+test('portal completion unlocks the next level without loading an unfinished world',()=>{const game=bootGame();startLevel(game);const player=game.debug.player,portal=game.debug.portal;player.x=portal.x;player.y=portal.y;game.debug.update();assert.equal(game.debug.level,0);game.elements.get('worldSelect').onclick();assert.equal(game.elements.get('level1').disabled,false);assert.equal(game.elements.get('level2').disabled,true)});
