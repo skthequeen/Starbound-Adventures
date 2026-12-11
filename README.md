@@ -12,3 +12,5 @@ The GitHub Actions workflow builds a debug APK on every push to `main`, or on de
 This repository uses Capacitor 6. Run `npm install`, `npx cap add android`, and `npx cap sync android`, then open the generated `android` folder in Android Studio.
 
 The workflow produces a debug APK. A signed release APK/AAB for Google Play requires a release keystore and signing configuration.
+
+Build workflow: Android SDK packages are pinned explicitly in CI so the runner does not request the retired legacy `tools` package.
