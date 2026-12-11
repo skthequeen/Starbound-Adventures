@@ -186,3 +186,43 @@ test('moving platforms are generated, animated and carry a grounded player', () 
   game.elements.get('start').onclick();
   assert.doesNotThrow(() => { for (let i = 0; i < 5; i++) game.frame(); });
 });
+
+test('moving platform physics keeps a grounded player aligned with the platform', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.level = 1;
+  game.debug.makeLevel();
+  const platform = game.debug.platforms.find(p => p.moving);
+  assert.ok(platform, 'a moving platform exists in a realm that supports them');
+  const player = game.debug.player;
+  player.x = platform.x + 20;
+  player.y = platform.y - player.h;
+  player.vy = 0;
+  player.ground = true;
+  player.platformRef = platform;
+  game.debug.frameNumber = 20;
+  game.debug.update();
+  assert.notEqual(platform.y, platform.baseY, 'platform position changes over time');
+  assert.ok(Math.abs((player.y + player.h) - platform.y) < 0.001,
+    'player remains standing on the moving platform after its movement');
+  assert.equal(player.ground, true);
+});
+
+test('jumping from a moving platform releases the platform carry state', () => {
+  const game = bootGame();
+  game.elements.get('start').onclick();
+  game.debug.level = 1;
+  game.debug.makeLevel();
+  const platform = game.debug.platforms.find(p => p.moving);
+  const player = game.debug.player;
+  player.x = platform.x + 20;
+  player.y = platform.y - player.h;
+  player.vy = 0;
+  player.ground = true;
+  player.platformRef = platform;
+  game.debug.keys[' '] = true;
+  game.debug.update();
+  assert.equal(player.ground, false);
+  assert.equal(player.platformRef, null);
+  assert.ok(player.vy < 0, 'jump impulse is applied');
+});
