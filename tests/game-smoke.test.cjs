@@ -58,6 +58,7 @@ function bootGame(initialStorage = {}) {
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return {
     debug: sandbox.__gameTest,
+    document: sandbox.document,
     elements, listeners, local,
     frame() { assert.equal(typeof nextFrame, 'function'); const fn = nextFrame; nextFrame = null; fn(); },
     canvas
@@ -260,8 +261,7 @@ test('gamepad input is supported without requiring a connected controller', () =
 test('the game pauses and clears held controls when the app is backgrounded', () => {
   const game = bootGame();
   game.elements.get('start').onclick();
-  game.elements.get('menu').hidden = true;
-  game.debug.saved.hasSave = true;
+  game.document.hidden = true;
   game.listeners['document:visibilitychange']();
   assert.equal(game.elements.get('menu').hidden, false);
   assert.equal(typeof game.elements.get('resume').onclick, 'function');
