@@ -11,9 +11,9 @@
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
 const worlds=[['MOONLIGHT FOREST','#72c9e9','#f7c4dc','#52669b','🌙'],['CANDY KINGDOM','#ffb7c9','#ffe39a','#a45c9a','🍬'],['FROSTBITE PEAKS','#a6e8ff','#e7f8ff','#5687b5','❄️'],['LOST JUNGLE','#8ed8a7','#f4d28a','#477b64','🌿'],['OCEAN DREAMS','#69c9e8','#a2eddf','#397aa1','🐚'],['EMBER MOUNTAIN','#ff9a75','#ffd08a','#99505d','🔥'],['SHADOW WOODS','#a58bdd','#e8a9d0','#4d3f78','🌌'],['SKY KINGDOM','#91c9ff','#f5e5b2','#6279b0','☁️'],['COSMIC FRONTIER','#7068bd','#e2a9df','#383c78','🪐'],['CELESTIAL KINGDOM','#f3c76e','#fff0bb','#8560a3','👑']];
-let W=1280,H=720,scale=1,mode='menu',level=0,score=0,coins=0,lives=3,camera=0,frame=0,keys={},touch={left:false,right:false,jump:false},jumpLatch=false,player,platforms=[],pickups=[],enemies=[],portal,worldWidth=4200;
+let W=1280,H=720,mode='menu',level=0,score=0,coins=0,lives=3,camera=0,frame=0,keys={},touch={left:false,right:false,jump:false},jumpLatch=false,player,platforms=[],pickups=[],enemies=[],portal,worldWidth=4200;
 const saved=(()=>{try{return JSON.parse(localStorage.getItem('starbound-adventure-save')||'{}')}catch(e){return {}}})();
-function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);W=innerWidth;H=innerHeight;scale=Math.min(W/1280,H/720)}
+function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx.setTransform(d*innerWidth/W,0,0,d*innerHeight/H,0,0)}
 addEventListener('resize',resize);resize();
 function round(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
@@ -46,7 +46,7 @@ for(const p of pickups)if(!p.got&&Math.hypot(player.x+24-p.x,player.y+35-p.y)<40
 if(player.x+player.w>portal.x&&player.x<portal.x+portal.w&&player.y+player.h>portal.y&&player.y<portal.y+portal.h){score+=500;if(level===9){mode='over';save();end(true)}else{level++;makeLevel();$('world').textContent=worlds[level][0]}}
 camera=Math.max(0,Math.min(worldWidth-W,player.x-W*.34));updateHud()}
 function end(win){$('menu').hidden=false;$('controls').style.display='none';$('hud').hidden=true;$('panel').innerHTML='<h1>'+(win?'STARBOUND HERO!':'TRY AGAIN, EXPLORER!')+'</h1><p>'+(win?'You crossed all ten enchanted worlds!':'Every great adventurer gets another try.')+'</p><h2>⭐ '+score.toLocaleString()+' · 🪙 '+coins+'</h2><button id="again">PLAY AGAIN</button><button id="home">MAIN MENU</button>';$('again').onclick=start;$('home').onclick=()=>location.reload()}
-function loop(){ctx.save();ctx.scale(scale,scale);update();draw();ctx.restore();requestAnimationFrame(loop)}
+function loop(){ctx.save();update();draw();ctx.restore();requestAnimationFrame(loop)}
 function bind(id,k){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>touch[k]=false}
 bind('left','left');bind('right','right');bind('jump','jump');
 addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowLeft','ArrowRight','ArrowUp'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>{keys={};touch={left:false,right:false,jump:false};jumpLatch=false});
