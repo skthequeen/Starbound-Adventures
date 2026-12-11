@@ -16,7 +16,7 @@ Status key:
 - [x] Validate the embedded game JavaScript in CI.
 - [ ] Split the monolithic game script into maintainable modules.
 - [ ] Add linting and consistent formatting.
-- [x] Expand automated regression coverage to 51 test cases, including moving-platform carry/jump release, save recovery, input, portal progression and cross-world generation. Physical gameplay checks remain.
+- [x] Expand automated regression coverage to 51 test cases, including moving-platform carry/jump release, save recovery, input, portal progression, cross-world generation and the handcrafted opening route. Physical gameplay checks remain.
 - [ ] Add error reporting and a safe recovery path for runtime failures.
 
 ## 2. Player controls and movement
@@ -59,7 +59,7 @@ Status key:
 - [x] Add ground gaps and pit visuals.
 - [x] Add platform checkpoints and visible checkpoint flags.
 - [x] Add portal exits and world transitions.
-- [ ] Replace repeated procedural sequences with handcrafted level sections.
+- [~] Replace repeated procedural sequences with handcrafted level sections; Moonlight Forest now has a bespoke 27-platform route, themed encounters and authored moving-platform placements. The other nine worlds remain procedural.
 - [ ] Create a difficulty curve for all ten worlds.
 - [ ] Add secret routes and optional challenge rooms.
 - [ ] Add hidden collectibles and completion rewards.
@@ -211,7 +211,7 @@ Status key:
 - [ ] Publish release documentation and known limitations.
 
 ## Current verification snapshot
-- Previous verified Android build: workflow run 48864800525, commit 9dd2ffd02f0e895a0c30a3d7393628feccef6d67. The current batch is awaiting a fresh build.
-- The test suite now contains 51 regression cases. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits and movement bounds. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
-- Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. The newest CI run must pass before this batch is considered verified.
+- Verified Android build: workflow run 48865951000, commit 421b49ed31775933d28a9850c355247713e49cf8. The run completed successfully and produced the `starbound-adventures-debug-apk` artifact (about 3.38 MB). This build includes the 50-task reliability batch; the newly handcrafted level is in the next build.
+- The test suite now contains 51 regression cases. Coverage includes saved-game restoration, corrupt-primary recovery from a backup, pause/resume, backgrounding, controller fallback, portal transitions, enemy patrol limits, movement bounds and the authored Moonlight Forest route. A compatibility fallback for rounded rectangles remains in place for older Android WebViews.
+- Moving platforms oscillate vertically in selected realms, carry grounded players and release carry state on jumping. Variable jump height, gamepad controls, background pause handling, save schema v3 and backup recovery have also been implemented. Moonlight Forest now uses a handcrafted opening route with three authored moving platforms, planned collectible placement and bespoke enemy encounters. The new level and regression test are awaiting CI verification.
 - A successful CI build proves that the automated checks and packaging steps completed. It does not replace physical-device gameplay testing.
