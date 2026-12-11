@@ -623,9 +623,9 @@ test('Moonlight Forest uses its handcrafted opening route and bespoke encounters
   game.elements.get('start').onclick();
   const route = game.debug.platforms.filter(p => p.y !== 590).sort((a,b) => a.x-b.x);
   assert.equal(route.length, 27);
-  assert.deepEqual(
-    route.slice(0, 5).map(p => [p.x,p.y,p.w]),
-    [[190,445,150],[345,405,125],[485,365,115],[625,420,160],[800,465,145]]
+  assert.equal(
+    JSON.stringify(route.slice(0, 5).map(p => [p.x,p.y,p.w])),
+    JSON.stringify([[190,445,150],[345,405,125],[485,365,115],[625,420,160],[800,465,145]])
   );
   assert.deepEqual(route.filter(p => p.moving).map(p => p.x), [1260,3000,3790]);
   assert.ok(game.debug.pickups.some(p => p.type === 'chest'));
